@@ -37,14 +37,25 @@ Choose only the best 2–3 links for each project, not every item in a category.
 | API / automation / software tool | API Reference; Architecture Diagram; Test Results; Setup / Runbook; Demo, only if reachable |
 | Data engineering / cloud | Pipeline / DAG; Infrastructure-as-Code; Data Model; Monitoring / Quality Checks; Deployment Runbook |
 
-## InsightFlow application
+## Applied project evidence
 
-The current InsightFlow card keeps the main repository and supporting dashboard gallery, and adds three links to real project artifacts:
+### 1. InsightFlow application
+The InsightFlow card keeps the main repository and supporting dashboard gallery, and adds three links to real project artifacts:
 1. **DAX Measure Catalog** — `powerbi/dax_measures.md`
 2. **Power Query Scripts** — `powerbi/power_query.md`
 3. **Data Prep & QA Notes** — `documentation/data_quality.md`
 
-The next project should select its own best evidence based on what was actually built. For example, a Python/SQL project may benefit more from query examples, data-validation notes, and tests than from DAX links.
+### 2. MarketPulse India application
+The MarketPulse India card keeps the main repository and interactive Tableau suite, and adds three links to real project artifacts:
+1. **Tableau Data Contract & QA Rules** — `documentation/TABLEAU_DATA_CONTRACT.md`
+2. **Data Pipeline & Transformations** — `src/cleaning/pipeline.py`
+3. **Econometric Methodology** — `documentation/METHODOLOGY.md`
+
+### 3. Mumbai AirWatch application
+The Mumbai AirWatch card keeps the main repository and live Cloudflare Workers application, and adds three links to real project artifacts:
+1. **Episode Findings & Methodology** — `research/PHASE_E_PORTFOLIO_CASE_STUDY.md`
+2. **Data Contract & Quality Rules** — `research/DATA_CONTRACT.md`
+3. **Static JSON Export Pipeline** — `tools/export_static_json.py`
 
 ## Review checklist before a portfolio release
 

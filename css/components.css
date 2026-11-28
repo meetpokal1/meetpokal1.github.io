@@ -3694,6 +3694,13 @@
   outline-color: var(--accent-amber);
 }
 
+.project--teal .insightflow-disclosure > summary::after {
+  color: var(--accent-teal);
+}
+.project--teal .insightflow-disclosure > summary:focus-visible {
+  outline-color: var(--accent-teal);
+}
+
 /* --------------------------------------------------------------------------
    Tableau Public Dashboard Interactive Switcher (MarketPulse India)
    -------------------------------------------------------------------------- */

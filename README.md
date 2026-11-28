@@ -64,9 +64,17 @@ resumeAvailable: true
 
 ### Flagship Analytics Case Studies
 
-The portfolio presents two end-to-end data intelligence case studies: **MarketPulse India** and **InsightFlow**.
+The portfolio presents three end-to-end data intelligence case studies: **InsightFlow**, **MarketPulse India**, and **Mumbai AirWatch**.
 
-#### 1. MarketPulse India — Wholesale Commodity Price Intelligence
+#### 1. InsightFlow — Retail Profit & Data Integrity Intelligence
+- Source repository: [meetpokal1/InsightFlow](https://github.com/meetpokal1/InsightFlow)
+- Genuine runtime captures: [Streamlit screenshots](https://github.com/meetpokal1/InsightFlow/tree/main/screenshots/runtime)
+- Genuine Power BI captures: [Power BI screenshots](https://github.com/meetpokal1/InsightFlow/tree/main/screenshots/powerbi)
+- Project-specific proof links open the [DAX Measure Catalog](https://github.com/meetpokal1/InsightFlow/blob/main/powerbi/dax_measures.md), [Power Query scripts](https://github.com/meetpokal1/InsightFlow/blob/main/powerbi/power_query.md), and [data-preparation/QA notes](https://github.com/meetpokal1/InsightFlow/blob/main/documentation/data_quality.md).
+- The applied stack spans Python/Pandas, PostgreSQL/SQL, FastAPI, Power BI PBIP/TMDL with DAX and Power Query, Streamlit, an Excel/openpyxl assurance workpaper, Docker Compose, 234 automated tests (162 unit + 72 integration), and GitHub Actions CI.
+- The Streamlit interface is locally runnable. The portfolio does not advertise a hosted live demo unless public access is verified.
+
+#### 2. MarketPulse India — Wholesale Commodity Price Intelligence
 - Source repository: [meetpokal1/MarketPulseIndia](https://github.com/meetpokal1/MarketPulseIndia)
 - Live interactive dashboards: [Tableau Public Multi-Dashboard Suite](https://public.tableau.com/app/profile/meet.pokal/viz/MarketPulseIndiaEssentialCommodityPriceIntelligence_/Dashboard1-MarketPulse)
 - Verified implementation evidence:
@@ -76,13 +84,14 @@ The portfolio presents two end-to-end data intelligence case studies: **MarketPu
   - [Automated Regression Tests (26 passing tests)](https://github.com/meetpokal1/MarketPulseIndia/tree/main/tests)
 - The applied stack spans DuckDB zero-copy SQL, Polars ETL, Python 3.11, Statsmodels, Tableau Public 2026.2, Streamlit scenario lab, and 26 automated pytest regression tests across 1.48M AGMARKNET wholesale records.
 
-#### 2. InsightFlow — Retail Profit & Data Integrity Intelligence
-- Source repository: [meetpokal1/InsightFlow](https://github.com/meetpokal1/InsightFlow)
-- Genuine runtime captures: [Streamlit screenshots](https://github.com/meetpokal1/InsightFlow/tree/main/screenshots/runtime)
-- Genuine Power BI captures: [Power BI screenshots](https://github.com/meetpokal1/InsightFlow/tree/main/screenshots/powerbi)
-- Project-specific proof links open the [DAX Measure Catalog](https://github.com/meetpokal1/InsightFlow/blob/main/powerbi/dax_measures.md), [Power Query scripts](https://github.com/meetpokal1/InsightFlow/blob/main/powerbi/power_query.md), and [data-preparation/QA notes](https://github.com/meetpokal1/InsightFlow/blob/main/documentation/data_quality.md).
-- The applied stack spans Python/Pandas, PostgreSQL/SQL, FastAPI, Power BI PBIP/TMDL with DAX and Power Query, Streamlit, an Excel/openpyxl assurance workpaper, Docker Compose, 234 automated tests (162 unit + 72 integration), and GitHub Actions CI.
-- The Streamlit interface is locally runnable. The portfolio does not advertise a hosted live demo unless public access is verified.
+#### 3. Mumbai AirWatch — Pollution Episode Review & Evidence Intelligence
+- Source repository: [meetpokal1/MumbaiAirWatch](https://github.com/meetpokal1/MumbaiAirWatch)
+- Live production application: [mumbai-airwatch.meetpokal.workers.dev](https://mumbai-airwatch.meetpokal.workers.dev)
+- Verified implementation evidence:
+  - [Episode Findings & Methodology](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/research/PHASE_E_PORTFOLIO_CASE_STUDY.md)
+  - [Data Contract & Quality Rules](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/research/DATA_CONTRACT.md)
+  - [Static JSON Export Pipeline](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/tools/export_static_json.py)
+- The applied stack spans DuckDB, Polars, Apache Arrow, Python 3.12, React 18, TypeScript, Vite, Tailwind CSS, Apache ECharts, Leaflet, Cloudflare Workers Static Assets, and 122 automated test and deployment checks across 4 independent suites (72 pytest, 16 Vitest, 19 Playwright preview, 15 live edge QA).
 
 The reusable [Project Evidence Standard](PROJECT_EVIDENCE_STANDARD.md) defines how projects show a truthful, functional technology stack and verified evidence links.
 
