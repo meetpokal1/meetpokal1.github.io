@@ -55,22 +55,6 @@ const SITE_CONFIG = {
       problem: "Inconsistent CSV/Excel exports, malformed fields, duplicate customer records, and stock imbalances make margins harder to trust, replenishment harder to prioritize, and data changes harder to explain.",
       approach: "Profile and standardize source files, validate business rules and relationships, reconcile exceptions, load a normalized PostgreSQL model, and present decision evidence across the report and local dashboard. The current CI suite reports 233 passing tests in its database-enabled run.",
       note: "All business records and figures are synthetic. Use the repository instructions to run the Streamlit dashboard locally; the portfolio does not claim a public hosted demo."
-    },
-    {
-      id: "mumbai-airwatch",
-      title: "Mumbai AirWatch — Pollution Episode Review & Evidence Intelligence",
-      category: "environmental",
-      featured: true,
-      status: "Public Application · Historical Dataset · QA Verified",
-      statusType: "operational",
-      repoUrl: "https://github.com/meetpokal1/MumbaiAirWatch",
-      demoUrl: "https://mumbai-airwatch.meetpokal.workers.dev",
-      videoUrl: "",
-      tags: ["Python", "DuckDB", "Polars", "Apache Arrow", "React", "TypeScript", "Vite", "Tailwind CSS", "Apache ECharts", "Leaflet", "Cloudflare Workers"],
-      summary: "Historical pollution episode review and environmental evidence intelligence platform evaluating 210,528 nominal source records, comparing raw and quality-filtered scenarios, and pairing regional ERA5 meteorology.",
-      problem: "Missing 15-minute observations, flagged sensor readings, and unexamined boundary-layer meteorology distort historical pollution episode assessments when relying solely on headline AQI figures.",
-      approach: "Ingest and audit 15-minute telemetry with DuckDB, enforce a 75% daily completeness gate (442 quarantined station-days), assemble candidate multi-hour episodes, evaluate robustness against sensor saturation and flatlines, and deliver interactive review dossiers via Cloudflare Workers Static Assets.",
-      note: "The application is a historical analytical review tool, not a real-time air quality monitoring service. All 202 static JSON dossiers are verified reproducible from the DuckDB analytical engine."
     }
   ]
 };

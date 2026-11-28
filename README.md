@@ -91,7 +91,7 @@ The portfolio presents three end-to-end data intelligence case studies: **Insigh
   - [Episode Findings & Methodology](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/research/PHASE_E_PORTFOLIO_CASE_STUDY.md)
   - [Data Contract & Quality Rules](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/research/DATA_CONTRACT.md)
   - [Static JSON Export Pipeline](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/tools/export_static_json.py)
-- The applied stack spans DuckDB, Polars, Apache Arrow, Python 3.12, React 18, TypeScript, Vite, Tailwind CSS, Apache ECharts, Leaflet, Cloudflare Workers Static Assets, and 122 automated test and deployment checks across 4 independent suites (72 pytest, 16 Vitest, 19 Playwright preview, 15 live edge QA).
+- The applied stack spans DuckDB, Polars, Apache Arrow, Python 3.11+ (minimum supported; verified on Python 3.14.8), React 18, TypeScript, Vite, Tailwind CSS, Apache ECharts, Leaflet, Cloudflare Workers Static Assets, and 122 automated test and deployment checks across 4 independent suites (72 pytest, 16 Vitest, 19 Playwright preview, 15 live edge QA).
 
 The reusable [Project Evidence Standard](PROJECT_EVIDENCE_STANDARD.md) defines how projects show a truthful, functional technology stack and verified evidence links.
 
