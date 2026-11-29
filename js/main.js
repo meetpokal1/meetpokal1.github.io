@@ -562,6 +562,8 @@ function initPbiToggleButton() {
   wireDisclosure("btn-toggle-mp-streamlit", "marketpulse-streamlit-disclosure");
   wireDisclosure("btn-toggle-mp-arch", "marketpulse-arch-disclosure");
   wireDisclosure("btn-toggle-mp-methodology", "marketpulse-methodology-disclosure");
+  wireDisclosure("btn-toggle-ma-gallery", "mumbai-airwatch-gallery-disclosure");
+  wireDisclosure("btn-toggle-ma-methodology", "mumbai-airwatch-methodology-disclosure");
 
   // Handle navbar link to #technical-systems
   const navSystemsLink = document.querySelector('a[href="#technical-systems"]');
