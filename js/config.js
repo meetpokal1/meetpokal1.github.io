@@ -48,13 +48,13 @@ const SITE_CONFIG = {
       status: "CI verified · 233 tests · Release cleanup merged",
       statusType: "operational",
       repoUrl: "https://github.com/meetpokal1/InsightFlow",
-      demoUrl: "",
+      demoUrl: "https://insightflow-ikhorynlmhqxu9hyjitjvt.streamlit.app/",
       videoUrl: "",
       tags: ["Python", "PostgreSQL", "SQL Analytics", "FastAPI", "Power BI", "Streamlit", "Data Quality ETL"],
-      summary: "Retail analytics system combining an auditable Python cleaning pipeline, PostgreSQL dimensional model, SQL/API analytics, Power BI reporting, and a locally runnable Streamlit dashboard.",
+      summary: "Retail analytics system combining an auditable Python cleaning pipeline, PostgreSQL dimensional model, SQL/API analytics, Power BI reporting, and a publicly hosted Streamlit dashboard that also supports local execution.",
       problem: "Inconsistent CSV/Excel exports, malformed fields, duplicate customer records, and stock imbalances make margins harder to trust, replenishment harder to prioritize, and data changes harder to explain.",
-      approach: "Profile and standardize source files, validate business rules and relationships, reconcile exceptions, load a normalized PostgreSQL model, and present decision evidence across the report and local dashboard. The current CI suite reports 233 passing tests in its database-enabled run.",
-      note: "All business records and figures are synthetic. Use the repository instructions to run the Streamlit dashboard locally; the portfolio does not claim a public hosted demo."
+      approach: "Profile and standardize source files, validate business rules and relationships, reconcile exceptions, load a normalized PostgreSQL model, and present decision evidence across the report and publicly hosted Streamlit dashboard, with local execution also available. The current CI suite reports 233 passing tests in its database-enabled run.",
+      note: "All business records and figures are synthetic. The public Streamlit demo runs the bundled benchmark and does not accept visitor data uploads; local execution remains available through the repository instructions."
     }
   ]
 };

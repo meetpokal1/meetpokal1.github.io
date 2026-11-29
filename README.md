@@ -72,7 +72,7 @@ The portfolio presents three end-to-end data intelligence case studies: **Insigh
 - Genuine Power BI captures: [Power BI screenshots](https://github.com/meetpokal1/InsightFlow/tree/main/screenshots/powerbi)
 - Project-specific proof links open the [DAX Measure Catalog](https://github.com/meetpokal1/InsightFlow/blob/main/powerbi/dax_measures.md), [Power Query scripts](https://github.com/meetpokal1/InsightFlow/blob/main/powerbi/power_query.md), and [data-preparation/QA notes](https://github.com/meetpokal1/InsightFlow/blob/main/documentation/data_quality.md).
 - The applied stack spans Python/Pandas, PostgreSQL/SQL, FastAPI, Power BI PBIP/TMDL with DAX and Power Query, Streamlit, an Excel/openpyxl assurance workpaper, Docker Compose, 234 automated tests (162 unit + 72 integration), and GitHub Actions CI.
-- The Streamlit interface is locally runnable. The portfolio does not advertise a hosted live demo unless public access is verified.
+- Public interactive application: [Open InsightFlow live demo](https://insightflow-ikhorynlmhqxu9hyjitjvt.streamlit.app/) (Streamlit). The hosted version runs the bundled synthetic benchmark and does not accept visitor data uploads; local execution is also supported.
 
 #### 2. MarketPulse India — Wholesale Commodity Price Intelligence
 - Source repository: [meetpokal1/MarketPulseIndia](https://github.com/meetpokal1/MarketPulseIndia)
@@ -104,7 +104,7 @@ The portfolio uses the genuine screenshots maintained in the [InsightFlow reposi
 - [Power BI report pages and semantic-model architecture](https://github.com/meetpokal1/InsightFlow/tree/main/screenshots/powerbi)
 - [Local Streamlit runtime screenshots and QA results](https://github.com/meetpokal1/InsightFlow/tree/main/screenshots/runtime)
 
-The executive screenshot appears in the flagship card, with four supporting Power BI captures in a compact gallery. The architecture schematic is collapsed by default. All screenshots open at full size in a separate tab; they do not imply that a public hosted Streamlit demo is available.
+The executive screenshot appears in the flagship card, with four supporting Power BI captures in a compact gallery. The architecture schematic is collapsed by default. All screenshots open at full size in a separate tab; the separately linked hosted demo provides interactive access to the bundled synthetic benchmark.
 
 ## 🚀 Local Preview & Testing
 
