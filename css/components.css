@@ -3680,7 +3680,7 @@
 }
 #btn-toggle-pbi {
   cursor: pointer;
-  border: none;
+  border: 1px solid var(--border-strong);
   font-family: var(--font-sans);
 }
 
@@ -3782,7 +3782,7 @@
   margin-top: 2px;
 }
 
-.tableau-live-badge {
+.project-live-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -3800,7 +3800,7 @@
   transition: all var(--transition-fast);
 }
 
-.tableau-live-badge:hover {
+.project-live-badge:hover {
   background-color: var(--accent-amber);
   color: var(--bg-canvas);
   border-color: var(--accent-amber);
