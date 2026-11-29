@@ -642,7 +642,7 @@
                 </div>
               </div>
 
-              <p class="blueprint-disclaimer"><strong>Architecture Context:</strong> A schematic of the InsightFlow implementation: Python ingestion and cleaning, PostgreSQL persistence and shared analytical views, SQL/API/BI consumers, and audit-ready quality evidence. The Streamlit interface is locally runnable; no hosted live demo is advertised.</p>
+              <p class="blueprint-disclaimer"><strong>Architecture Context:</strong> A schematic of the InsightFlow implementation: Python ingestion and cleaning, PostgreSQL persistence and shared analytical views, SQL/API/BI consumers, and audit-ready quality evidence. The Streamlit interface is publicly hosted for interactive exploration and also remains locally runnable; the hosted demo uses the bundled synthetic benchmark.</p>
             </div>
           </details>
 
@@ -651,7 +651,7 @@
             <summary>Explore the data-quality pipeline and implementation details</summary>
             <div class="insightflow-disclosure-content">
               <p><strong>Data assurance:</strong> The current runtime reconciles 49,975 raw records to 47,814 clean records (95.7% preservation). Exact duplicates, quarantined rows, merged customer profiles, and clean-loaded rows are tracked so the 8-table conservation checks balance without an unexplained gap, verified by 234 automated tests (162 unit tests + 72 integration tests).</p>
-              <p><strong>Implementation:</strong> Python ingestion and deterministic cleaning → PostgreSQL relational star schema and analytical views → tested SQL and FastAPI endpoints → Power BI PBIP/TMDL report and a locally runnable Streamlit dashboard. The dataset is synthetic; the replenishment buffer is a transparent heuristic, not a demand-variance-optimized safety-stock model.</p>
+              <p><strong>Implementation:</strong> Python ingestion and deterministic cleaning → PostgreSQL relational star schema and analytical views → tested SQL and FastAPI endpoints → Power BI PBIP/TMDL report and a publicly hosted, locally runnable Streamlit dashboard. The dataset is synthetic; the replenishment buffer is a transparent heuristic, not a demand-variance-optimized safety-stock model.</p>
             </div>
           </details>
 
@@ -675,7 +675,8 @@
           <!-- Technical Proof Links & Deliverables -->
           <div class="project-deliverables">
             <div class="deliverable-actions">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-toggle-pbi" aria-expanded="false" aria-controls="insightflow-pbi-disclosure">
+              <a class="btn btn-primary btn-sm" href="${demoUrl}" data-project-demo="insightflow" target="_blank" rel="noopener noreferrer" aria-label="Open the public InsightFlow live demo in a new tab"><span>Open Live Demo ↗</span></a>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-pbi" aria-expanded="false" aria-controls="insightflow-pbi-disclosure">
                 <span>View Power BI Models &amp; Architecture &darr;</span>
               </button>
               <a href="https://github.com/meetpokal1/InsightFlow" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>View Repository ↗</span></a>
@@ -684,7 +685,7 @@
               <a href="https://github.com/meetpokal1/InsightFlow/blob/main/documentation/data_quality.md" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>Data Prep &amp; QA Notes ↗</span></a>
             </div>
             <p class="project-note">
-              <strong>Data source &amp; evidence note:</strong> All records and financial figures are synthetic. The links above open the real DAX measures, Power Query loading logic, and documented cleaning/quality rules. The dashboard can be run locally using the repository instructions; no hosted live demo is claimed.
+              <strong>Data source &amp; evidence note:</strong> All records and financial figures are synthetic. The hosted Streamlit demo runs the bundled synthetic benchmark; it does not accept visitor data uploads. The repository links above provide the DAX measures, Power Query loading logic, and documented data-quality rules for technical review.
             </p>
           </div>
         </article>
