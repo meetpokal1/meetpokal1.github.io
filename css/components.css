@@ -3788,15 +3788,16 @@
   gap: 4px;
   padding: 3px 8px;
   border-radius: var(--radius-sm);
-  background-color: rgba(234, 176, 74, 0.12);
-  border: 1px solid rgba(234, 176, 74, 0.35);
+  background-color: rgba(234, 176, 74, 0.20);
+  border: 1px solid rgba(234, 176, 74, 0.85);
   color: var(--accent-amber);
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   margin-left: auto;
   white-space: nowrap;
+  box-shadow: 0 0 8px rgba(234, 176, 74, 0.10);
   transition: all var(--transition-fast);
 }
 
