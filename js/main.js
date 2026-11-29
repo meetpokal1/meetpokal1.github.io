@@ -257,6 +257,25 @@ function applySiteConfig() {
       el.removeAttribute("href");
     }
   });
+  // 9. Project demo links: URLs and visibility come from the project registry.
+  const projectDemoLinks = document.querySelectorAll("[data-project-demo]");
+  projectDemoLinks.forEach((link) => {
+    const projectId = link.dataset.projectDemo;
+    const project = SITE_CONFIG.projects?.find((item) => item.id === projectId);
+    const url = project?.demoUrl;
+
+    if (url && url.trim() !== "") {
+      link.href = url;
+      link.style.display = "";
+      link.removeAttribute("aria-hidden");
+      link.removeAttribute("aria-disabled");
+    } else {
+      link.style.display = "none";
+      link.setAttribute("aria-hidden", "true");
+      link.setAttribute("aria-disabled", "true");
+      link.removeAttribute("href");
+    }
+  });
 }
 
 /**
