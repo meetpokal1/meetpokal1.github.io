@@ -3857,6 +3857,45 @@
   object-fit: contain;
 }
 
+/* --------------------------------------------------------------------------
+   Mumbai AirWatch Gallery Grid: Spanning Map Card + 4 Analytical Views (5-Up)
+   -------------------------------------------------------------------------- */
+.mumbai-airwatch-runtime-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mumbai-airwatch-map-card {
+  grid-column: span 2;
+}
+
+.mumbai-airwatch-map-card .runtime-thumb-img-wrap {
+  aspect-ratio: 1216 / 347;
+  background: #f8fafc;
+}
+
+.mumbai-airwatch-map-card .runtime-thumb-img-wrap img {
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (max-width: 960px) {
+  .mumbai-airwatch-runtime-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mumbai-airwatch-map-card {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 520px) {
+  .mumbai-airwatch-runtime-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mumbai-airwatch-map-card {
+    grid-column: auto;
+  }
+}
+
 
 /* --------------------------------------------------------------------------
    Accessible Resume PDF Viewer
