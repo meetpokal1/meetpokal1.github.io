@@ -40,7 +40,7 @@ Choose only the best 2–3 links for each project, not every item in a category.
 ## Applied project evidence
 
 ### 1. InsightFlow application
-The InsightFlow card keeps the main repository and supporting dashboard gallery, and adds three links to real project artifacts:
+The InsightFlow card links to the public hosted Streamlit demo, keeps the main repository and supporting dashboard gallery, and adds three links to real project artifacts:
 1. **DAX Measure Catalog** — `powerbi/dax_measures.md`
 2. **Power Query Scripts** — `powerbi/power_query.md`
 3. **Data Prep & QA Notes** — `documentation/data_quality.md`
