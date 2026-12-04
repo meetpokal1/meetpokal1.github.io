@@ -4308,21 +4308,26 @@
 /* --------------------------------------------------------------------------
    25. Three-Tier Engineering Skill Matrix (Applied / Developing / Interests)
    -------------------------------------------------------------------------- */
+.skills-intro-note {
+  max-width: 72ch;
+}
+
 .skill-matrix-grid {
   display: grid;
-  grid-template-columns: 1.35fr 1fr 0.85fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-20);
   margin-top: var(--space-24);
   margin-bottom: var(--space-32);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 900px) {
   .skill-matrix-grid {
     grid-template-columns: 1fr;
   }
 }
 
 .skill-tier-card {
+  min-width: 0;
   background-color: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
   border-top: 3px solid var(--accent-teal);
@@ -4338,25 +4343,50 @@
 }
 
 .skill-tier-card--interests {
+  grid-column: 1 / -1;
   border-top-color: var(--accent-steel);
+}
+
+.skill-interests-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: var(--space-20);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .skill-interests-layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-16);
+  }
+}
+
+@media (max-width: 540px) {
+  .skill-tier-card {
+    padding: var(--space-16);
+  }
 }
 
 .skill-tier-header {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .skill-tier-tag {
   display: inline-flex;
   align-self: flex-start;
+  max-width: 100%;
   font-family: var(--font-mono);
   font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: var(--radius-full);
+  white-space: normal;
+  line-height: 1.35;
 }
 
 .skill-tier-tag--applied {
@@ -4377,6 +4407,11 @@
   border: 1px solid rgba(137, 163, 216, 0.35);
 }
 
+[data-theme="light"] .skill-tier-tag--interests {
+  background-color: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.28);
+}
+
 .skill-tier-title {
   font-family: var(--font-sans);
   font-size: var(--fs-md);
@@ -4394,7 +4429,12 @@
 .skill-group-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.skill-group {
+  min-width: 0;
 }
 
 .skill-group-label {
@@ -4405,7 +4445,7 @@
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
 
 .skill-chip-list {
@@ -4415,18 +4455,39 @@
   list-style: none;
   padding: 0;
   margin: 0;
+  min-width: 0;
 }
 
 .skill-chip {
+  max-width: 100%;
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: 0.79rem;
   font-weight: 500;
-  padding: 4px 10px;
+  padding: 5px 10px;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.skill-tier-card--applied .skill-chip {
+  border-left: 2px solid var(--accent-teal);
+}
+
+.skill-tier-card--developing .skill-chip {
+  background-color: var(--bg-surface-subtle);
+  border-style: dashed;
+  border-color: var(--border-strong);
+  border-left: 2px solid var(--accent-amber);
+}
+
+.skill-tier-card--interests .skill-chip {
+  background-color: var(--bg-surface-subtle);
+  border-color: var(--border-subtle);
+  border-left: 2px solid var(--accent-steel);
 }
 
 .skill-tier-footer {
@@ -4436,7 +4497,8 @@
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--text-muted);
-  line-height: 1.45;
+  line-height: 1.48;
+  overflow-wrap: anywhere;
 }
 
 /* --------------------------------------------------------------------------
