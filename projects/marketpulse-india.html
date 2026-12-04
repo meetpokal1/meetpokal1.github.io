@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarketPulse India Case Study — Meet Pokal | Data Engineering &amp; Analytics</title>
+  <meta name="description" content="Technical case study for MarketPulse India: DuckDB zero-copy Parquet queries, Polars ETL over 1,481,324 wholesale commodity records, 6 typed CSV contracts, 26 local pytest tests, Tableau Public, and Streamlit.">
+  <meta name="theme-color" content="#11151b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23eab04a%22><rect x=%223%22 y=%2212%22 width=%224%22 height=%229%22 rx=%221%22/><rect x=%2210%22 y=%227%22 width=%224%22 height=%2214%22 rx=%221%22/><rect x=%2217%22 y=%223%22 width=%224%22 height=%2218%22 rx=%221%22/></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+
+  <script src="../js/theme.js"></script>
+</head>
+<body id="top" data-base-path="../">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="ambient-data-field" aria-hidden="true">
+    <!-- Left Gutter: Ingestion & Transformation Pipeline (Data Engineering Focus) -->
+    <svg class="ambient-gutter-svg ambient-gutter-left" viewBox="0 0 160 840" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <!-- Continuous vertical pipeline bus connecting ingestion, transform & orchestration -->
+      <path class="ambient-flow-line" d="M 80 80 V 740" stroke="var(--border-subtle)" stroke-width="1" fill="none" opacity="0.5"/>
+      <circle class="ambient-pulse-travel-down" cx="80" cy="80" r="2.5" fill="var(--accent-teal)"/>
+
+      <g class="ambient-drift-slow" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.32">
+        <!-- Node 1 (Top): Schema Table & Ingest Stream -->
+        <g transform="translate(16 95)">
+          <line x1="64" y1="36" x2="128" y2="36" stroke="var(--border-subtle)" stroke-width="0.8" stroke-dasharray="2 4"/>
+          <rect x="0" y="0" width="128" height="74" rx="3" stroke="var(--accent-steel)" stroke-width="1"/>
+          <line x1="0" y1="16" x2="128" y2="16" stroke="var(--accent-teal)" stroke-width="1"/>
+          <line x1="0" y1="35" x2="128" y2="35" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <line x1="0" y1="54" x2="128" y2="54" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <line x1="38" y1="16" x2="38" y2="74" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <line x1="82" y1="16" x2="82" y2="74" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <circle class="ambient-data-pulse" cx="10" cy="8" r="2" fill="var(--accent-teal)" stroke="none"/>
+          <circle cx="18" cy="8" r="2" fill="var(--accent-amber)" stroke="none" opacity="0.8"/>
+          <path d="M8 25h20 M47 25h24 M91 25h25 M8 44h17 M47 44h24 M91 44h29 M8 63h20 M47 63h20 M91 63h21" stroke="var(--text-muted)" stroke-width="1.1"/>
+        </g>
+
+        <!-- Node 2 (Middle): Transformation Metric Sparkline & Plotted Points -->
+        <g class="ambient-drift-reverse" transform="translate(14 340)">
+          <path d="M0 0V84H132" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <path d="M0 21H132 M0 42H132 M0 63H132" stroke="var(--border-subtle)" stroke-width="0.7" stroke-dasharray="2 5"/>
+          <path d="M8 66 L28 54 L48 58 L68 32 L88 40 L108 16 L128 22" stroke="var(--accent-teal)" stroke-width="1.6" class="ambient-flow-line"/>
+          <circle cx="28" cy="54" r="2" fill="var(--accent-teal)" stroke="none"/>
+          <circle class="ambient-data-pulse" cx="68" cy="32" r="2.8" fill="var(--accent-amber)" stroke="none"/>
+          <circle cx="108" cy="16" r="2" fill="var(--accent-steel)" stroke="none"/>
+          <line x1="66" y1="42" x2="132" y2="42" stroke="var(--border-subtle)" stroke-width="0.8" stroke-dasharray="2 4"/>
+        </g>
+
+        <!-- Node 3 (Lower): Orchestration Router & Stage Gate -->
+        <g transform="translate(18 610)">
+          <path d="M8 18H48V0H88 M48 18V48H118" stroke="var(--accent-steel)" stroke-width="1"/>
+          <path d="M8 18H48V0H88 M48 18V48H118" stroke="var(--accent-teal)" stroke-width="1.4" stroke-dasharray="2 14" class="ambient-flow-line"/>
+          <rect x="0" y="9" width="16" height="16" rx="2" stroke="var(--accent-teal)" stroke-width="0.9"/>
+          <rect x="80" y="-8" width="16" height="16" rx="2" stroke="var(--accent-amber)" stroke-width="0.9"/>
+          <rect x="110" y="40" width="16" height="16" rx="2" stroke="var(--accent-steel)" stroke-width="0.9"/>
+          <circle class="ambient-data-pulse" cx="48" cy="18" r="2.8" fill="var(--accent-amber)" stroke="none"/>
+        </g>
+      </g>
+    </svg>
+
+    <!-- Right Gutter: Storage, Cloud Architecture & BI Delivery (Cloud Data Engineering Focus) -->
+    <svg class="ambient-gutter-svg ambient-gutter-right" viewBox="0 0 160 840" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <!-- Continuous vertical cloud pipeline line connecting database, cloud lake & BI -->
+      <path class="ambient-flow-line" d="M 80 80 V 740" stroke="var(--border-subtle)" stroke-width="1" fill="none" opacity="0.5"/>
+      <circle class="ambient-pulse-travel-down-delayed" cx="80" cy="80" r="2.5" fill="var(--accent-amber)"/>
+
+      <g class="ambient-drift-reverse" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.32">
+        <!-- Node 1 (Top): Relational Database 3NF Cylinder -->
+        <g transform="translate(36 90)">
+          <ellipse cx="44" cy="9" rx="40" ry="9" stroke="var(--accent-steel)" stroke-width="1.1"/>
+          <path d="M4 9V74C4 86 21.9 92 44 92S84 86 84 74V9" stroke="var(--accent-steel)" stroke-width="1.1"/>
+          <path d="M4 31C4 43 21.9 49 44 49S84 43 84 31 M4 53C4 65 21.9 71 44 71S84 65 84 53" stroke="var(--accent-teal)" stroke-width="0.9"/>
+          <circle class="ambient-data-pulse" cx="70" cy="22" r="2.6" fill="var(--accent-amber)" stroke="none"/>
+          <line x1="0" y1="40" x2="44" y2="40" stroke="var(--border-subtle)" stroke-width="0.8" stroke-dasharray="2 4"/>
+        </g>
+
+        <!-- Node 2 (Middle): Cloud Storage & CDC Stream Broker -->
+        <g transform="translate(30 345)">
+          <path d="M25 44H75C88 44 92 26 78 20C76 6 56 1 45 13C32 6 18 16 20 28C4 31 7 44 25 44Z" stroke="var(--accent-teal)" stroke-width="1.1"/>
+          <path d="M48 44V68H10 M48 68H90V86" stroke="var(--accent-steel)" stroke-width="1"/>
+          <path d="M48 44V68H10 M48 68H90V86" stroke="var(--accent-amber)" stroke-width="1.3" stroke-dasharray="3 14" class="ambient-flow-line"/>
+          <circle cx="10" cy="68" r="3.5" stroke="var(--accent-steel)" stroke-width="0.8"/>
+          <circle class="ambient-data-pulse" cx="90" cy="86" r="3.5" fill="var(--accent-amber)" stroke="none"/>
+          <circle cx="48" cy="68" r="2.6" fill="var(--accent-teal)" stroke="none"/>
+        </g>
+
+        <!-- Node 3 (Lower): BI Analytics Delivery & Threshold Matrix -->
+        <g transform="translate(28 620)">
+          <path d="M0 80H100 M0 0V80" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <path d="M0 20H100 M0 40H100 M0 60H100" stroke="var(--border-subtle)" stroke-width="0.7" stroke-dasharray="2 5"/>
+          <rect x="10" y="48" width="12" height="32" rx="1" fill="var(--accent-steel)" stroke="none" opacity="0.6"/>
+          <rect x="34" y="32" width="12" height="48" rx="1" fill="var(--accent-teal)" stroke="none" opacity="0.6"/>
+          <rect x="58" y="16" width="12" height="64" rx="1" fill="var(--accent-amber)" stroke="none" opacity="0.6"/>
+          <path d="M6 56L28 40L50 43L76 11L94 18" stroke="var(--accent-teal)" stroke-width="1.3" class="ambient-flow-line"/>
+          <circle class="ambient-data-pulse" cx="76" cy="11" r="2.8" fill="var(--accent-amber)" stroke="none"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <header class="site-header case-page-header" role="banner">
+    <div class="container nav-container">
+      <a href="../index.html" class="brand-identity" aria-label="Meet Pokal portfolio home">
+        <span class="brand-name">Meet Pokal</span>
+        <span class="brand-role">/ Data Engineering &amp; Analytics</span>
+      </a>
+
+      <div class="case-header-actions">
+        <a href="../index.html#projects" class="btn btn-secondary btn-sm case-back-link">
+          <span>&larr; Back to Portfolio</span>
+        </a>
+        <a href="https://github.com/meetpokal1/MarketPulseIndia" class="btn btn-secondary btn-sm nav-social-link" target="_blank" rel="noopener noreferrer" aria-label="View MarketPulse India GitHub repository">
+          <svg class="link-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>Repository</span>
+        </a>
+        <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle visual theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="reading-progress" aria-hidden="true">
+      <span class="reading-progress-fill" id="reading-progress-fill"></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="case-page-main">
+    <div class="container">
+      <nav class="case-breadcrumbs" aria-label="Breadcrumb">
+        <a href="../index.html">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="../index.html#projects">Projects</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">MarketPulse India</span>
+      </nav>
+
+      <header class="case-page-hero project--amber">
+        <div class="project-header-top">
+          <div>
+            <span class="case-domain-tag">Large-Scale Data Processing, ETL &amp; Analytical Data Quality Platform</span>
+            <h1 class="case-page-title">MarketPulse India: Wholesale Commodity ETL &amp; Analytical Data Quality</h1>
+          </div>
+          <span class="status-pill status-pill-ok">26 pytest tests passed &middot; Published on Tableau Public</span>
+        </div>
+
+        <p class="case-page-summary">
+          Historical agricultural market batch ETL and analytical quality platform querying 1,481,324 compressed Agmarknet Parquet records via DuckDB zero-copy reads and Polars transformations to enforce 100% row-conservation accounting (1,481,250 valid rows), export 6 typed CSV contracts with SHA-256 manifests, and power Tableau Public dashboards alongside Streamlit research workspaces.
+        </p>
+
+        <div class="deliverable-actions">
+          <a href="https://public.tableau.com/app/profile/meet.pokal/viz/MarketPulseIndiaEssentialCommodityPriceIntelligence_/Dashboard1-MarketPulse" data-project-demo="marketpulse" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><span>Explore Live on Tableau Public ↗</span></a>
+          <a href="https://github.com/meetpokal1/MarketPulseIndia" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>View Repository ↗</span></a>
+          <a href="#visual-evidence" class="btn btn-secondary btn-sm"><span>Explore Tableau &amp; Streamlit Views &darr;</span></a>
+        </div>
+
+        <div class="kpi-row" aria-label="MarketPulse India Key Project Metrics">
+          <div class="kpi-cell">
+            <span class="kpi-num">1.48M</span>
+            <span class="kpi-label">1,481,324 Raw &rarr; 1,481,250 Valid (99.995%)</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-num">27,420</span>
+            <span class="kpi-label">Frozen Price Streaks Audited (&ge; 7 Days)</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-num">-&#8377;157.76/Qtl</span>
+            <span class="kpi-label">Lasalgaon&ndash;Mumbai Mean Spread (507 Days)</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-num">26</span>
+            <span class="kpi-label">Local pytest Regression Tests Passing</span>
+          </div>
+        </div>
+      </header>
+
+      <nav class="case-toc-nav" aria-label="Case study sections">
+        <ul class="case-toc-list">
+          <li><a href="#overview" class="case-toc-link">Overview</a></li>
+          <li><a href="#problems" class="case-toc-link">Problems</a></li>
+          <li><a href="#architecture" class="case-toc-link">Architecture</a></li>
+          <li><a href="#implementation" class="case-toc-link">Stack</a></li>
+          <li><a href="#quality" class="case-toc-link">Quality</a></li>
+          <li><a href="#results" class="case-toc-link">Results</a></li>
+          <li><a href="#visual-evidence" class="case-toc-link">Visuals</a></li>
+          <li><a href="#evidence-links" class="case-toc-link">Links</a></li>
+          <li><a href="#limitations" class="case-toc-link">Limitations</a></li>
+        </ul>
+      </nav>
+
+      <!-- 1. Overview -->
+      <section id="overview" class="case-section-block project--amber" aria-labelledby="mp-overview-heading">
+        <span class="case-section-kicker">01 / PROJECT OVERVIEW</span>
+        <h2 id="mp-overview-heading" class="case-section-heading">Zero-Copy Historical Batch Processing &amp; Contract Governance</h2>
+        <div class="project-business-value" style="margin-bottom: 0;">
+          <div class="business-value-grid">
+            <div class="business-value-col">
+              <span class="business-value-kicker">WHO IT IS FOR</span>
+              <p>Data teams, agricultural analysts, and multi-mandi food procurement teams needing reproducible quality diagnostics, spread tracking, and variety-controlled comparisons across historical market records.</p>
+            </div>
+            <div class="business-value-col">
+              <span class="business-value-kicker">HOW THE PIPELINE WORKS</span>
+              <p>DuckDB queries compressed historical Parquet files without loading everything into memory, applies canonical market names and quality gates in SQL/Polars, and exports 6 grain-separated analytical CSV contracts with SHA-256 checksums.</p>
+            </div>
+            <div class="business-value-col">
+              <span class="business-value-kicker">VERIFIED OUTCOMES</span>
+              <p>Reconciles 100% of 1,481,324 rows (1,481,250 valid + 74 quarantined), flags 27,420 frozen price streaks, quantifies -&#8377;157.76/Qtl Lasalgaon&ndash;Mumbai spread inversion, and validates logic across 26 local pytest tests.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Business & Engineering Problems -->
+      <section id="problems" class="case-section-block project--amber" aria-labelledby="mp-problems-heading">
+        <span class="case-section-kicker">02 / PROBLEM &amp; OBJECTIVES</span>
+        <h2 id="mp-problems-heading" class="case-section-heading">Business Problem &amp; Engineering Challenge</h2>
+        <div class="project-problems-grid" style="margin-bottom: 0;">
+          <div class="project-problem-box">
+            <span class="project-problem-kicker">Business Problem</span>
+            <p>Wholesale crop prices vary widely across Indian mandis, so the lowest listed price is not automatically the best buying choice. Crop variety differences, stale reporting boards, arrival shifts, and transport costs can reverse apparent price gaps across more than 1.48 million historical records.</p>
+          </div>
+          <div class="project-problem-box project-problem-box--engineering">
+            <span class="project-problem-kicker">Engineering Problem</span>
+            <p>Analyzing 1,481,324 historical rows locally without memory exhaustion or BI join multiplication requires zero-copy columnar Parquet reads, canonical market/variety standardization, automated rule-based exception quarantine, and decoupled dataset grains governed by typed schemas.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Architecture & Blueprints -->
+      <section id="architecture" class="case-section-block project--amber" aria-labelledby="mp-arch-heading">
+        <span class="case-section-kicker">03 / SYSTEM ARCHITECTURE &amp; PIPELINE LIFECYCLE</span>
+        <h2 id="mp-arch-heading" class="case-section-heading">Columnar Parquet Batch Architecture &amp; Analytical Mart Blueprints</h2>
+
+        <div class="pipeline-flow-strip" aria-label="MarketPulse India data pipeline lifecycle">
+          <div class="pipeline-flow-header">
+            <span class="pipeline-flow-kicker">Implemented Local Batch Pipeline</span>
+            <span class="pipeline-flow-scope">Columnar Parquet &middot; Zero-Copy DuckDB &middot; Polars ETL</span>
+          </div>
+          <div class="pipeline-flow-nodes">
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">01 / SOURCE</span>
+              <strong>Agmarknet Parquet</strong>
+              <span>1,481,324 historical rows</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">02 / PROCESS</span>
+              <strong>DuckDB &amp; Polars</strong>
+              <span>Zero-copy SQL &amp; Arrow</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">03 / VALIDATE</span>
+              <strong>Standardise &amp; Audit</strong>
+              <span>74 quarantined &middot; 99.995% kept</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">04 / CONTRACT</span>
+              <strong>6 Typed Products</strong>
+              <span>Grain-separated CSV + manifest</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">05 / DELIVER</span>
+              <strong>Tableau &amp; Streamlit</strong>
+              <span>4 dashboards &middot; 6 research tabs</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="pbi-disclosure-desc">Architectural blueprints illustrating zero-copy DuckDB ingestion, analytical data product generation, and the Tableau Public workbook suite. Select any diagram to inspect at full resolution.</p>
+        <div class="insightflow-evidence-grid marketpulse-diagrams-grid">
+          <a class="insightflow-evidence-card screenshot-lightbox-trigger"
+             href="../assets/marketpulse/diagrams/01_end_to_end_pipeline_architecture.svg"
+             data-lightbox="marketpulse-diagrams"
+             data-index="0"
+             data-title="MarketPulse Architecture &middot; End-to-End Pipeline &amp; Ingestion"
+             data-caption="End-to-end data pipeline from 1.48M Agmarknet records through DuckDB zero-copy ingestion, data quality gate (74 quarantined), to downstream analytical engines."
+             target="_blank" rel="noopener noreferrer"
+             aria-label="Open End-to-End Pipeline Architecture diagram">
+            <div class="insightflow-evidence-card-head">
+              <span class="insightflow-evidence-index">BLUEPRINT 01 // DATA PIPELINE</span>
+              <span aria-hidden="true">&#x2922;</span>
+            </div>
+            <div class="diagram-image-container">
+              <img src="../assets/marketpulse/diagrams/01_end_to_end_pipeline_architecture.svg"
+                   alt="End-to-End Pipeline Architecture diagram from raw Agmarknet parquet to DuckDB zero-copy data mart"
+                   loading="lazy" width="1200" height="600">
+            </div>
+            <div class="insightflow-evidence-body">
+              <h3>End-to-End Pipeline Architecture</h3>
+              <p>1.48M Agmarknet ingestion, DuckDB zero-copy staging, quality gate &amp; analytical marts.</p>
+            </div>
+          </a>
+
+          <a class="insightflow-evidence-card screenshot-lightbox-trigger"
+             href="../assets/marketpulse/diagrams/02_tableau_data_products_architecture.svg"
+             data-lightbox="marketpulse-diagrams"
+             data-index="1"
+             data-title="MarketPulse Architecture &middot; Curated Tableau Data Products"
+             data-caption="Curated data products mapping from DuckDB analytical views to the four Tableau dashboards with typed contracts and data integrity checks."
+             target="_blank" rel="noopener noreferrer"
+             aria-label="Open Tableau Data Products Architecture diagram">
+            <div class="insightflow-evidence-card-head">
+              <span class="insightflow-evidence-index">BLUEPRINT 02 // DATA PRODUCTS</span>
+              <span aria-hidden="true">&#x2922;</span>
+            </div>
+            <div class="diagram-image-container">
+              <img src="../assets/marketpulse/diagrams/02_tableau_data_products_architecture.svg"
+                   alt="Tableau Data Products Architecture diagram mapping data marts to Tableau worksheets"
+                   loading="lazy" width="1200" height="600">
+            </div>
+            <div class="insightflow-evidence-body">
+              <h3>Tableau Data Products Architecture</h3>
+              <p>Curated analytical marts, typed CSV contracts, and deterministic extract generation.</p>
+            </div>
+          </a>
+
+          <a class="insightflow-evidence-card screenshot-lightbox-trigger"
+             href="../assets/marketpulse/diagrams/03_tableau_dashboard_suite.svg"
+             data-lightbox="marketpulse-diagrams"
+             data-index="2"
+             data-title="MarketPulse Architecture &middot; Tableau Public Workbook Suite"
+             data-caption="Tableau Public workbook suite structure showing the four interactive dashboards, analytical worksheets, and navigational architecture."
+             target="_blank" rel="noopener noreferrer"
+             aria-label="Open Tableau Dashboard Suite Architecture diagram">
+            <div class="insightflow-evidence-card-head">
+              <span class="insightflow-evidence-index">BLUEPRINT 03 // DASHBOARD SUITE</span>
+              <span aria-hidden="true">&#x2922;</span>
+            </div>
+            <div class="diagram-image-container">
+              <img src="../assets/marketpulse/diagrams/03_tableau_dashboard_suite.svg"
+                   alt="Tableau Dashboard Suite diagram outlining worksheets, calculated fields, and dashboard views"
+                   loading="lazy" width="1200" height="600">
+            </div>
+            <div class="insightflow-evidence-body">
+              <h3>Tableau Dashboard Suite Architecture</h3>
+              <p>Workbook hierarchy, calculated fields, synchronized parameters, and layout containers.</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4. Implementation & Stack -->
+      <section id="implementation" class="case-section-block project--amber" aria-labelledby="mp-impl-heading">
+        <span class="case-section-kicker">04 / IMPLEMENTATION &amp; TECHNOLOGY STACK</span>
+        <h2 id="mp-impl-heading" class="case-section-heading">Zero-Copy Parquet Scanning, Typed Data Contracts &amp; BI Delivery</h2>
+
+        <div class="project-engineering-spec" style="margin-top: 0;">
+          <div class="project-spec-col">
+            <span class="project-spec-kicker">Actual Implementation</span>
+            <ul class="project-spec-list">
+              <li>DuckDB in-memory zero-copy Parquet reader (<code>src/ingestion/loader.py</code>)</li>
+              <li>SQL standardization view &amp; quality flags (<code>src/cleaning/pipeline.py</code>)</li>
+              <li>Polars, Pandas &amp; Statsmodels TWFE econometric calculations</li>
+              <li>Extract builder outputting 6 typed CSV contracts + SHA-256 manifest</li>
+              <li>26 local pytest regression tests checking conservation &amp; key uniqueness</li>
+            </ul>
+          </div>
+          <div class="project-spec-col">
+            <span class="project-spec-kicker">Engineering Concepts Demonstrated</span>
+            <ul class="project-spec-list">
+              <li>Zero-copy Parquet / Apache Arrow analytical scanning</li>
+              <li>100% row-conservation accounting (valid + quarantined = raw)</li>
+              <li>Non-destructive standardization preserving raw source labels</li>
+              <li>Decoupled BI grain design preventing many-to-many join blowups</li>
+              <li>Explicit data contracts &amp; reproducible local regression testing</li>
+            </ul>
+          </div>
+          <div class="project-spec-col">
+            <span class="project-spec-kicker">Analytical Delivery Stack</span>
+            <ul class="project-spec-list">
+              <li>Published Tableau Public 2026.2 workbook with 4 interactive dashboards</li>
+              <li>6 local/research Streamlit tabs covering exploration, spreads, TWFE &amp; forensics</li>
+              <li>Deterministic extract sorting backed by explicit contract schema &amp; manifest</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="project-stack-heading">Verified Technology Stack</h3>
+        <ul class="tag-list" aria-label="MarketPulse India technologies">
+          <li class="tag-item">Python 3.11+</li>
+          <li class="tag-item">DuckDB &middot; Zero-Copy SQL</li>
+          <li class="tag-item">Polars &middot; ETL</li>
+          <li class="tag-item">Pandas &amp; Apache Arrow</li>
+          <li class="tag-item">Apache Parquet</li>
+          <li class="tag-item">Statsmodels &middot; TWFE &amp; OLS</li>
+          <li class="tag-item">Tableau Public 2026.2</li>
+          <li class="tag-item">Streamlit &middot; Plotly</li>
+          <li class="tag-item">pytest (26 Local Regression Tests)</li>
+          <li class="tag-item">Playwright UI QA</li>
+        </ul>
+      </section>
+
+      <!-- 5. Quality & Econometric Methodology -->
+      <section id="quality" class="case-section-block project--amber" aria-labelledby="mp-quality-heading">
+        <span class="case-section-kicker">05 / DATA QUALITY, CONTRACTS &amp; ECONOMETRIC METHODOLOGY</span>
+        <h2 id="mp-quality-heading" class="case-section-heading">Row Conservation, Data Contracts &amp; Statistical Controls</h2>
+        <div class="case-facts-grid" style="margin-bottom: 0;">
+          <div class="case-fact-card">
+            <h3>Dataset Provenance &amp; Hygiene</h3>
+            <p>The static historical dataset comprises <strong>1,481,324 daily wholesale observations</strong> across six western and southern states&mdash;Maharashtra, Karnataka, Andhra Pradesh, Telangana, Tamil Nadu, and Kerala (30 Aug 2024 &ndash; 28 Sep 2026). DuckDB zero-copy quality gates audited <strong>27,420 unchanged price streaks</strong> (&ge; 7 consecutive dates, median 11 days, max 518 days) and quarantined <strong>74 exceptions</strong> (70 low-price scale errors below &#8377;10/Qtl and 4 zero-arrival entries), leaving <strong>1,481,250 valid records (99.9950%)</strong>.</p>
+          </div>
+          <div class="case-fact-card">
+            <h3>Reproducible Contract &amp; 26 pytest Suite</h3>
+            <p>Six typed, deterministically sorted CSV data products with an explicit SHA-256 manifest feed the Tableau workbook, verified locally by <strong>26 passing pytest regression tests</strong> checking row conservation, date continuity, price non-negativity, and primary key uniqueness. <strong>Note:</strong> verified via local pytest execution, without a GitHub Actions CI workflow.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Results -->
+      <section id="results" class="case-section-block project--amber" aria-labelledby="mp-results-heading">
+        <span class="case-section-kicker">06 / RESULTS &amp; EMPIRICAL FINDINGS</span>
+        <h2 id="mp-results-heading" class="case-section-heading">Spatial Spreads, Two-Way Fixed Effects &amp; Reporting Forensics</h2>
+        <div class="insightflow-outcomes" style="margin-bottom: 0;" aria-label="Empirical commodity market findings">
+          <article class="insightflow-outcome">
+            <span class="insightflow-outcome-kicker">SPATIAL ARBITRAGE FINDING</span>
+            <h4>Terminal markets trade at persistent discounts to farm-gate hubs</h4>
+            <p>The Lasalgaon-to-Mumbai onion corridor exhibits a mean spread of -&#8377;157.76/Qtl across 507 overlapping trading days, inverted on 74.75% of days (379 days). Observed spreads alone do not imply profitable physical arbitrage: Mumbai quotes reflect mixed cultivar grades, arrival lags, and handling frictions rather than direct farm-gate parity.</p>
+          </article>
+          <article class="insightflow-outcome">
+            <span class="insightflow-outcome-kicker">ECONOMETRIC SPECIFICATION</span>
+            <h4>Two-Way Fixed Effects estimates an inelastic spot price response</h4>
+            <p>Pooled OLS estimates an arrival&ndash;price coefficient of -0.1008 across 197,941 Onion observations. Introducing Two-Way Fixed Effects (TWFE) with market entity and calendar-month controls across 394 market clusters yields a reduced-form elasticity of -0.0360 (cluster-robust SE = 0.0183, t = -1.96, p &lt; 0.05, 95% CI [-0.0720, -0.0001]).</p>
+          </article>
+          <article class="insightflow-outcome">
+            <span class="insightflow-outcome-kicker">RELIABILITY FORENSICS</span>
+            <h4>Unchanged price streaks reflect administrative boards and stickiness</h4>
+            <p>Forensic screening across 1,481,324 observations flagged 27,420 streaks (&ge; 7 days, median 11, max 518), classifying 69.2% under administrative price ceilings (board quotes) and 29.5% under candidate price stickiness alongside 74 quarantined records.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7. Interactive Tableau & Streamlit Evidence -->
+      <section id="visual-evidence" class="case-section-block project--amber" aria-labelledby="mp-visual-heading">
+        <span class="case-section-kicker">07 / TABLEAU PUBLIC &amp; STREAMLIT VISUAL EVIDENCE</span>
+        <h2 id="mp-visual-heading" class="case-section-heading">Interactive Tableau Switcher &amp; 6 Streamlit Research Workspaces</h2>
+
+        <div class="tableau-switcher" data-ui="tableau-switcher">
+          <div class="tableau-switcher-nav" role="tablist" aria-label="Tableau Public Dashboard Views">
+            <button type="button" role="tab" class="tableau-tab-btn is-active" id="tab-mp-dash-1"
+                    aria-selected="true" aria-controls="tableau-panel-preview" tabindex="0"
+                    data-index="0"
+                    data-src="../assets/marketpulse/tableau/01_dashboard1_market_pulse.png"
+                    data-address="Tableau Public &middot; Dashboard 1 &middot; Market Pulse"
+                    data-caption="01 / Market Pulse &middot; Wholesale mandi macro price dynamics, modal trends across 6 states (Maharashtra, Karnataka, Andhra Pradesh, Telangana, Tamil Nadu, Kerala), commodity comparisons, and arrival volume context across 1.48M observations."
+                    data-title="Tableau Public &middot; Dashboard 1: Market Pulse">
+              <span class="tab-index">01 / OVERVIEW</span>
+              <span class="tab-label">Market Pulse</span>
+              <span class="tab-sub">Macro trends &amp; state volume</span>
+            </button>
+
+            <button type="button" role="tab" class="tableau-tab-btn" id="tab-mp-dash-2"
+                    aria-selected="false" aria-controls="tableau-panel-preview" tabindex="-1"
+                    data-index="1"
+                    data-src="../assets/marketpulse/tableau/02_dashboard2_spread_lab.png"
+                    data-address="Tableau Public &middot; Dashboard 2 &middot; Spread Lab"
+                    data-caption="02 / Spread Lab &middot; Spatial arbitrage corridor (Lasalgaon vs Mumbai), modeled baseline freight band (~&#8377;120/Qtl), and margin inversion analysis (-&#8377;157.76/Qtl mean spread across 507 trading days)."
+                    data-title="Tableau Public &middot; Dashboard 2: Spread Lab">
+              <span class="tab-index">02 / ARBITRAGE</span>
+              <span class="tab-label">Spread Lab</span>
+              <span class="tab-sub">Corridor spreads &amp; friction bands</span>
+            </button>
+
+            <button type="button" role="tab" class="tableau-tab-btn" id="tab-mp-dash-3"
+                    aria-selected="false" aria-controls="tableau-panel-preview" tabindex="-1"
+                    data-index="2"
+                    data-src="../assets/marketpulse/tableau/03_dashboard3_arrival_price_research.png"
+                    data-address="Tableau Public &middot; Dashboard 3 &middot; Arrival–Price Research"
+                    data-caption="03 / Arrival–Price Research &middot; Econometric panel analysis, two-way fixed effects (TWFE) market and month controls, and estimated reduced-form arrival&ndash;price elasticity (-0.0360, p &lt; 0.05)."
+                    data-title="Tableau Public &middot; Dashboard 3: Arrival–Price Research">
+              <span class="tab-index">03 / ECONOMETRICS</span>
+              <span class="tab-label">Arrival–Price Panel</span>
+              <span class="tab-sub">TWFE elasticity &amp; fixed effects</span>
+            </button>
+
+            <button type="button" role="tab" class="tableau-tab-btn" id="tab-mp-dash-4"
+                    aria-selected="false" aria-controls="tableau-panel-preview" tabindex="-1"
+                    data-index="3"
+                    data-src="../assets/marketpulse/tableau/04_dashboard4_reliability_forensics.png"
+                    data-address="Tableau Public &middot; Dashboard 4 &middot; Reliability Forensics"
+                    data-caption="04 / Reliability Forensics &middot; Data quality audit, 27,420 unchanged price streaks (&ge; 7 days, max 518 days), 74 quarantined exceptions (70 low-price scale errors, 4 zero arrivals), and 99.995% clean data gate."
+                    data-title="Tableau Public &middot; Dashboard 4: Reliability Forensics">
+              <span class="tab-index">04 / AUDIT &amp; QA</span>
+              <span class="tab-label">Reliability Forensics</span>
+              <span class="tab-sub">Frozen streaks &amp; data gate audit</span>
+            </button>
+          </div>
+
+          <div class="project-screenshot-frame" id="tableau-panel-preview" role="tabpanel" aria-labelledby="tab-mp-dash-1">
+            <div class="browser-header-bar">
+              <div class="window-dots">
+                <span class="window-dot dot-red"></span>
+                <span class="window-dot dot-yellow"></span>
+                <span class="window-dot dot-green"></span>
+              </div>
+              <span class="browser-address" id="tableau-browser-address">Tableau Public &middot; Dashboard 1 &middot; Market Pulse</span>
+              <a href="https://public.tableau.com/app/profile/meet.pokal/viz/MarketPulseIndiaEssentialCommodityPriceIntelligence_/Dashboard1-MarketPulse"
+                 target="_blank" rel="noopener noreferrer" class="project-live-badge" title="Open live workbook on Tableau Public">
+                <span>Live on Tableau Public ↗</span>
+              </a>
+            </div>
+            <div class="screenshot-img-wrap">
+              <a href="../assets/marketpulse/tableau/01_dashboard1_market_pulse.png"
+                 class="screenshot-lightbox-trigger"
+                 id="tableau-preview-lightbox"
+                 data-lightbox-target="marketpulse-tableau"
+                 data-index="0"
+                 data-title="Tableau Public &middot; Dashboard 1: Market Pulse"
+                 data-caption="01 / Market Pulse &middot; Wholesale mandi macro price dynamics, modal trends across 6 states (Maharashtra, Karnataka, Andhra Pradesh, Telangana, Tamil Nadu, Kerala), commodity comparisons, and arrival volume context across 1.48M observations."
+                 target="_blank" rel="noopener noreferrer"
+                 aria-label="Open Tableau Dashboard 1 in viewer">
+                <img src="../assets/marketpulse/tableau/01_dashboard1_market_pulse.png"
+                     id="tableau-preview-img"
+                     alt="Tableau Public Dashboard 1 — Market Pulse showing wholesale commodity price dynamics across Indian mandis"
+                     class="screenshot-img" loading="lazy" width="1308" height="858">
+              </a>
+            </div>
+            <figcaption class="screenshot-caption" id="tableau-preview-caption">
+              <span class="caption-text">01 / Market Pulse &middot; Wholesale mandi macro price dynamics, modal trends across 6 states (Maharashtra, Karnataka, Andhra Pradesh, Telangana, Tamil Nadu, Kerala), commodity comparisons, and arrival volume context across 1.48M observations. Select to enlarge.</span>
+              <span class="screenshot-badge">Tableau 2026.2 Packaged Extract</span>
+            </figcaption>
+          </div>
+
+          <div class="tableau-hidden-gallery" style="display:none;" aria-hidden="true">
+            <a href="../assets/marketpulse/tableau/01_dashboard1_market_pulse.png"
+               data-lightbox="marketpulse-tableau" data-index="0"
+               data-title="Tableau Public &middot; Dashboard 1: Market Pulse"
+               data-caption="01 / Market Pulse &middot; Wholesale mandi macro price dynamics, modal trends across 6 states (Maharashtra, Karnataka, Andhra Pradesh, Telangana, Tamil Nadu, Kerala), commodity comparisons, and arrival volume context across 1.48M observations."></a>
+            <a href="../assets/marketpulse/tableau/02_dashboard2_spread_lab.png"
+               data-lightbox="marketpulse-tableau" data-index="1"
+               data-title="Tableau Public &middot; Dashboard 2: Spread Lab"
+               data-caption="02 / Spread Lab &middot; Spatial arbitrage corridor (Lasalgaon vs Mumbai), modeled baseline freight band (~&#8377;120/Qtl), and margin inversion analysis (-&#8377;157.76/Qtl mean spread across 507 trading days)."></a>
+            <a href="../assets/marketpulse/tableau/03_dashboard3_arrival_price_research.png"
+               data-lightbox="marketpulse-tableau" data-index="2"
+               data-title="Tableau Public &middot; Dashboard 3: Arrival–Price Research"
+               data-caption="03 / Arrival–Price Research &middot; Econometric panel analysis, two-way fixed effects (TWFE) market and month controls, and estimated reduced-form arrival&ndash;price elasticity (-0.0360, p &lt; 0.05)."></a>
+            <a href="../assets/marketpulse/tableau/04_dashboard4_reliability_forensics.png"
+               data-lightbox="marketpulse-tableau" data-index="3"
+               data-title="Tableau Public &middot; Dashboard 4: Reliability Forensics"
+               data-caption="04 / Reliability Forensics &middot; Data quality audit, 27,420 unchanged price streaks (&ge; 7 days, max 518 days), 74 quarantined exceptions (70 low-price scale errors, 4 zero arrivals), and 99.995% clean data gate."></a>
+          </div>
+        </div>
+
+        <div class="runtime-gallery" style="margin-top: var(--space-24);" aria-label="Streamlit analytical runtime workspaces">
+          <div class="runtime-gallery-header">
+            <span class="runtime-gallery-kicker">STREAMLIT EMPIRICAL RESEARCH WORKSPACES (6 VIEWS)</span>
+            <span class="runtime-gallery-hint">Select any workspace capture to enlarge in viewer</span>
+          </div>
+          <div class="runtime-gallery-grid marketpulse-runtime-grid">
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="../assets/marketpulse/streamlit/01_market_explorer.png"
+               data-lightbox="marketpulse-streamlit"
+               data-index="0"
+               data-title="Streamlit Runtime &middot; Mandi Market Explorer"
+               data-caption="Interactive spatial and temporal market explorer filtering 1.48M wholesale records across six western and southern states with commodity variety breakdowns."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Market Explorer in viewer">
+              <div class="runtime-thumb-head"><span class="runtime-thumb-tag">01 / MARKET EXPLORER</span><span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span></div>
+              <div class="runtime-thumb-img-wrap"><img src="../assets/marketpulse/streamlit/01_market_explorer.png" alt="Streamlit Market Explorer workspace showing wholesale mandi price trends and filters" loading="lazy" width="1440" height="960"></div>
+              <div class="runtime-thumb-body"><h4>Market Explorer</h4><p>Multi-mandi price discovery, variety filters &amp; modal price trends</p></div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="../assets/marketpulse/streamlit/02_price_intelligence_spreads.png"
+               data-lightbox="marketpulse-streamlit"
+               data-index="1"
+               data-title="Streamlit Runtime &middot; Spatial Spread Intelligence"
+               data-caption="Corridor spread tracking between primary producing mandis (Lasalgaon) and terminal consumption centers (Mumbai), evaluated against modeled baseline freight costs (~&#8377;120/Qtl)."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Spatial Spread Intelligence in viewer">
+              <div class="runtime-thumb-head"><span class="runtime-thumb-tag">02 / SPREAD INTELLIGENCE</span><span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span></div>
+              <div class="runtime-thumb-img-wrap"><img src="../assets/marketpulse/streamlit/02_price_intelligence_spreads.png" alt="Streamlit Price Intelligence view showing corridor spread distribution and freight boundaries" loading="lazy" width="1440" height="960"></div>
+              <div class="runtime-thumb-body"><h4>Spatial Spread Intelligence</h4><p>Inter-mandi arbitrage corridors &amp; transportation cost boundaries</p></div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="../assets/marketpulse/streamlit/03_arrival_price_panel.png"
+               data-lightbox="marketpulse-streamlit"
+               data-index="2"
+               data-title="Streamlit Runtime &middot; Arrival–Price Econometric Panel"
+               data-caption="Two-way fixed effects (TWFE) and non-parametric LOESS visualization estimating reduced-form arrival&ndash;price elasticity (-0.0360, p &lt; 0.05) with market and time controls."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Arrival–Price Econometric Panel in viewer">
+              <div class="runtime-thumb-head"><span class="runtime-thumb-tag">03 / ECONOMETRIC PANEL</span><span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span></div>
+              <div class="runtime-thumb-img-wrap"><img src="../assets/marketpulse/streamlit/03_arrival_price_panel.png" alt="Streamlit Arrival-Price Econometric Panel with TWFE regression coefficients and LOESS curves" loading="lazy" width="1440" height="960"></div>
+              <div class="runtime-thumb-body"><h4>Arrival–Price Econometrics</h4><p>Panel regression, TWFE elasticity (-0.0360) &amp; variety mix control</p></div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="../assets/marketpulse/streamlit/04_data_reliability_lab.png"
+               data-lightbox="marketpulse-streamlit"
+               data-index="3"
+               data-title="Streamlit Runtime &middot; Mandi Reliability Lab"
+               data-caption="Empirical reporting hygiene forensics auditing 27,420 unchanged price streak instances (&ge; 7 consecutive trading dates, max 518 days) across administrative and stickiness categories."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Mandi Reliability Lab in viewer">
+              <div class="runtime-thumb-head"><span class="runtime-thumb-tag">04 / RELIABILITY LAB</span><span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span></div>
+              <div class="runtime-thumb-img-wrap"><img src="../assets/marketpulse/streamlit/04_data_reliability_lab.png" alt="Streamlit Mandi Reliability Lab showing frozen price streaks and zero-variance audit" loading="lazy" width="1440" height="960"></div>
+              <div class="runtime-thumb-body"><h4>Mandi Reliability Forensics</h4><p>27,420 frozen price streaks audited &amp; reporting latency forensics</p></div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="../assets/marketpulse/streamlit/05_decision_simulator_exercised.png"
+               data-lightbox="marketpulse-streamlit"
+               data-index="4"
+               data-title="Streamlit Runtime &middot; Sourcing Scenario Simulator"
+               data-caption="Interactive spatial scenario simulator evaluating modeled freight costs, arrival volume sensitivity, and counterfactual trading margins."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Sourcing Scenario Simulator in viewer">
+              <div class="runtime-thumb-head"><span class="runtime-thumb-tag">05 / SCENARIO SIMULATOR</span><span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span></div>
+              <div class="runtime-thumb-img-wrap"><img src="../assets/marketpulse/streamlit/05_decision_simulator_exercised.png" alt="Streamlit Sourcing Scenario Simulator showing spatial trade sensitivity and freight cost buffers" loading="lazy" width="1440" height="960"></div>
+              <div class="runtime-thumb-body"><h4>Sourcing Scenario Simulator</h4><p>Inter-market scenario planning &amp; freight cost sensitivity modeling</p></div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="../assets/marketpulse/streamlit/06_research_brief.png"
+               data-lightbox="marketpulse-streamlit"
+               data-index="5"
+               data-title="Streamlit Runtime &middot; Automated Research Briefing"
+               data-caption="Automated policy and trade research briefing generator synthesizing econometric findings, corridor spreads, and mandi data reliability."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Automated Research Briefing in viewer">
+              <div class="runtime-thumb-head"><span class="runtime-thumb-tag">06 / RESEARCH BRIEF</span><span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span></div>
+              <div class="runtime-thumb-img-wrap"><img src="../assets/marketpulse/streamlit/06_research_brief.png" alt="Streamlit Research Brief generator producing synthesized commodity intelligence reports" loading="lazy" width="1440" height="960"></div>
+              <div class="runtime-thumb-body"><h4>Automated Research Briefing</h4><p>Executive synthesis, econometric findings &amp; policy brief generation</p></div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Direct GitHub Evidence & Links -->
+      <section id="evidence-links" class="case-section-block project--amber" aria-labelledby="mp-links-heading">
+        <span class="case-section-kicker">08 / EVIDENCE &amp; VERIFIED LINKS</span>
+        <h2 id="mp-links-heading" class="case-section-heading">Direct Pipeline, Data Contract, Tests &amp; Tableau Public Links</h2>
+        <div class="deliverable-actions">
+          <a href="https://public.tableau.com/app/profile/meet.pokal/viz/MarketPulseIndiaEssentialCommodityPriceIntelligence_/Dashboard1-MarketPulse"
+             data-project-demo="marketpulse" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
+            <span>Explore Live on Tableau Public ↗</span>
+          </a>
+          <a href="https://github.com/meetpokal1/MarketPulseIndia" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>View Repository ↗</span></a>
+          <a href="https://github.com/meetpokal1/MarketPulseIndia/blob/main/src/cleaning/pipeline.py" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>Pipeline &amp; Transformations (pipeline.py) ↗</span></a>
+          <a href="https://github.com/meetpokal1/MarketPulseIndia/blob/main/documentation/TABLEAU_DATA_CONTRACT.md" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>Data Contract &amp; QA Rules ↗</span></a>
+          <a href="https://github.com/meetpokal1/MarketPulseIndia/tree/main/tests" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>Regression Test Suite (26 tests) ↗</span></a>
+          <a href="https://github.com/meetpokal1/MarketPulseIndia/blob/main/documentation/METHODOLOGY.md" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>Econometric Methodology ↗</span></a>
+        </div>
+      </section>
+
+      <!-- 9. Known Limitations & Honest Disclosures -->
+      <section id="limitations" class="case-section-block project--amber" aria-labelledby="mp-limitations-heading">
+        <span class="case-section-kicker">09 / LIMITATIONS &amp; HONEST DISCLOSURES</span>
+        <h2 id="mp-limitations-heading" class="case-section-heading">Static Batch Processing Scope &amp; Analytical Caveats</h2>
+        <div class="recommendation-box" style="margin: 0;">
+          <ul class="case-prose-list">
+            <li><strong>Static historical snapshot, not a continuous cloud pipeline:</strong> Processes a static local Agmarknet Parquet snapshot covering 30 Aug 2024 &ndash; 28 Sep 2026 rather than a scheduled or streaming cloud ETL deployment.</li>
+            <li><strong>Local pytest testing (no GitHub Actions CI):</strong> All 26 regression checks are executed via local <code>pytest</code>; there is no GitHub Actions CI workflow configured in this repository.</li>
+            <li><strong>Tableau online rendering nuance:</strong> Tableau Public displays one dashboard tab at a time online; downloading <code>marketpulse_india.twbx</code> reveals all four workbook tabs.</li>
+            <li><strong>Modeling assumptions:</strong> The &#8377;120/Qtl freight benchmark is a modeled scenario input, and the TWFE arrival&ndash;price elasticity (-0.0360) is an observational reduced-form association rather than a causal demand estimate.</li>
+          </ul>
+        </div>
+      </section>
+
+      <nav class="case-next-nav" aria-label="Case study pagination">
+        <a href="insightflow.html" class="case-next-card">
+          <span class="case-next-label">&larr; Previous Case Study (1 of 3)</span>
+          <span class="case-next-title">InsightFlow &mdash; Retail Data Engineering &amp; Decision Intelligence</span>
+        </a>
+        <a href="mumbai-airwatch.html" class="case-next-card">
+          <span class="case-next-label">Next Case Study (3 of 3) &rarr;</span>
+          <span class="case-next-title">Mumbai AirWatch &mdash; Environmental Data Pipeline &amp; Edge App</span>
+        </a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-main">
+        <div>
+          <span style="font-family: var(--font-sans); font-weight: 700; font-size: var(--fs-md); color: var(--text-primary);">Meet Pokal</span>
+          <p style="font-size: var(--fs-xs); color: var(--text-muted); margin-top: 4px;">
+            Entry-Level Data Engineering &amp; Analytics candidate &bull; Navi Mumbai / Mumbai, India
+          </p>
+        </div>
+
+        <div class="footer-contact-actions">
+          <a href="../index.html#projects" class="btn btn-secondary btn-sm"><span>&larr; All Projects</span></a>
+          <a href="https://github.com/meetpokal1" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" data-config="github"><span>GitHub</span></a>
+          <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" data-config="linkedin" style="display: none;"><span>LinkedIn</span></a>
+          <a href="../index.html#contact" class="btn btn-secondary btn-sm"><span>Contact</span></a>
+        </div>
+      </div>
+
+      <div class="footer-colophon">
+        <span class="footer-copyright">&copy; <span id="copyright-year">2026</span> Meet Pokal. All rights reserved.</span>
+        <span>Built with semantic HTML, modern CSS, and vanilla JS. Fully compatible with GitHub Pages.</span>
+      </div>
+    </div>
+  </footer>
+
+  <a href="#top" class="to-top" id="toTop" aria-label="Back to top">
+    <svg class="to-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+    <span>Top</span>
+  </a>
+
+  <div id="image-lightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Image Preview Viewer" hidden>
+    <div class="lightbox-backdrop" data-action="close"></div>
+    <div class="lightbox-dialog" tabindex="-1">
+      <div class="lightbox-header">
+        <div class="lightbox-meta">
+          <span class="lightbox-counter" id="lightbox-counter" aria-live="polite">1 / 4</span>
+          <span class="lightbox-title" id="lightbox-title">MarketPulse India Preview</span>
+        </div>
+        <div class="lightbox-header-actions">
+          <button type="button" class="lightbox-btn lightbox-btn-close" id="lightbox-close" aria-label="Close viewer (Escape)">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div class="lightbox-content">
+        <button type="button" class="lightbox-nav-btn lightbox-prev" id="lightbox-prev" aria-label="Previous image (Left arrow)">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <div class="lightbox-image-stage">
+          <img id="lightbox-img" alt="" class="lightbox-img">
+        </div>
+        <button type="button" class="lightbox-nav-btn lightbox-next" id="lightbox-next" aria-label="Next image (Right arrow)">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+      <div class="lightbox-footer">
+        <p class="lightbox-caption" id="lightbox-caption"></p>
+        <div class="lightbox-actions">
+          <a id="lightbox-source-link" href="#" target="_blank" rel="noopener noreferrer" class="lightbox-source-link">
+            <span>Open Source Image ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>
