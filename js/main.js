@@ -282,19 +282,32 @@ function applySiteConfig() {
  * ScrollSpy to highlight active navigation link using aria-current="location"
  */
 function initScrollSpy() {
-  const sections = document.querySelectorAll("section[id]");
-  const navLinks = document.querySelectorAll(".nav-menu .nav-link");
+  const navLinks = Array.from(document.querySelectorAll(".nav-menu .nav-link[href^='#']"));
+  if (!("IntersectionObserver" in window) || navLinks.length === 0) return;
 
-  if (!("IntersectionObserver" in window)) return;
+  const spyTargets = new Map();
+  navLinks.forEach((link) => {
+    const id = link.getAttribute("href").slice(1);
+    const el = document.getElementById(id);
+    if (!el) return;
+    // If the anchor is a zero-size marker span inside a section wrapper, observe its container
+    const observed =
+      id === "matrix" && el.closest(".approach-workflow-container")
+        ? el.closest(".approach-workflow-container")
+        : el;
+    spyTargets.set(observed, `#${id}`);
+  });
+
+  if (spyTargets.size === 0) return;
 
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          const currentId = entry.target.getAttribute("id");
+          const activeHref = spyTargets.get(entry.target);
+          if (!activeHref) return;
           navLinks.forEach((link) => {
-            const href = link.getAttribute("href");
-            if (href === `#${currentId}`) {
+            if (link.getAttribute("href") === activeHref) {
               link.setAttribute("aria-current", "location");
             } else {
               link.removeAttribute("aria-current");
@@ -308,7 +321,7 @@ function initScrollSpy() {
     }
   );
 
-  sections.forEach((section) => observer.observe(section));
+  spyTargets.forEach((_, el) => observer.observe(el));
 }
 
 /**
@@ -385,7 +398,8 @@ function initPointerSpotlights() {
 
   const targets = document.querySelectorAll(
     ".project-case-study, .tier2-card, .philosophy-card, .hero-status-panel, " +
-    ".progression-step-card, .credential-card, .location-alignment-card, .internship-focus-card"
+    ".progression-step-card, .credential-card, .location-alignment-card, .internship-focus-card, " +
+    ".skill-tier-card, .roadmap-card"
   );
 
   targets.forEach((card) => {
@@ -780,7 +794,13 @@ function initResumeViewer() {
     modal.removeAttribute("hidden");
     modal.classList.add("is-active");
     isOpen = true;
+    void modal.offsetWidth;
     closeBtn.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      if (isOpen && document.activeElement !== closeBtn) {
+        closeBtn.focus({ preventScroll: true });
+      }
+    });
   }
 
   function closeViewer() {

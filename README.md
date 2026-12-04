@@ -1,6 +1,6 @@
 # Meet Pokal — Personal Portfolio Website
 
-A fast, accessible, responsive, zero-dependency personal portfolio engineered for **Data Analyst and Business Intelligence internship applications**, with a clean design trajectory toward **Cloud and Data Engineering**.
+A fast, accessible, responsive, zero-dependency personal portfolio built for **entry-level Data Engineering, Analytics Engineering, and Data/BI Analyst internships and roles**, with an explicit, honest learning roadmap toward **Cloud Data Engineering and Data Platforms**.
 
 Built with **plain HTML5, CSS3, and vanilla JavaScript** — zero frameworks, zero build tools, and 100% compatible with **GitHub Pages**.
 
@@ -10,20 +10,21 @@ Built with **plain HTML5, CSS3, and vanilla JavaScript** — zero frameworks, ze
 
 ```text
 portfolio/
-├── index.html                      # Semantic, accessible HTML5 structure
-├── README.md                       # Documentation & deployment guide
+├── index.html                                    # Semantic, accessible HTML5 structure
+├── PROJECT_EVIDENCE_STANDARD.md                  # Truthfulness & evidence standards for project claims
+├── README.md                                     # Documentation & deployment guide
 ├── css/
-│   ├── variables.css               # Design tokens, color system, dark/light themes
-│   ├── base.css                    # Typography, reset, accessibility landmarks
-│   ├── components.css              # Cards, hero, buttons, badges, navigation
-│   └── responsive.css              # Mobile, tablet, desktop, and print styles
+│   ├── variables.css                             # Design tokens, color system, dark/light themes
+│   ├── base.css                                  # Typography, reset, accessibility landmarks
+│   ├── components.css                            # Hero, projects, skill matrix, roadmap, navigation
+│   └── responsive.css                            # Mobile, tablet, desktop, and print styles
 ├── js/
-│   ├── config.js                   # ⚙️ SINGLE SOURCE OF TRUTH (Profile, toggles, URLs)
-│   ├── theme.js                    # Light/Dark mode logic & system sync
-│   └── main.js                     # Mobile menu, scrollspy, dynamic config injection
+│   ├── config.js                                 # ⚙️ SINGLE SOURCE OF TRUTH (Profile, toggles, URLs)
+│   ├── theme.js                                  # Light/Dark mode logic & system sync
+│   └── main.js                                   # Mobile menu, scrollspy, disclosures, modal viewer
 └── assets/
     └── docs/
-        └── Meet_Pokal_Resume.pdf   # Place your PDF résumé here
+        └── Meet_Pokal_Data_Analyst_BI_Resume.pdf # Resume PDF loaded in modal & download links
 ```
 
 ---
@@ -55,43 +56,45 @@ hackerrankUrl: "https://hackerrank.com/your-username"
 *Note: If left empty `""`, the corresponding badges and links stay hidden automatically.*
 
 ### Adding your Résumé PDF
-1. Save your résumé as `Meet_Pokal_Resume.pdf` in the `assets/docs/` folder.
+1. Save your résumé PDF inside `assets/docs/` and match `resumeUrl` in `js/config.js` (currently `assets/docs/Meet_Pokal_Data_Analyst_BI_Resume.pdf`).
 2. In `js/config.js`, set:
 ```javascript
 resumeAvailable: true
 ```
-*The website will automatically switch the button from "Available on Request" to an active download link.*
+*The website will automatically switch the button from "Available on Request" to an interactive resume modal + download link.*
 
-### Flagship Analytics Case Studies
+### Flagship Data Engineering & Analytics Case Studies
 
-The portfolio presents three end-to-end data intelligence case studies: **InsightFlow**, **MarketPulse India**, and **Mumbai AirWatch**.
+The portfolio presents three inspected end-to-end projects, ordered by data engineering depth, accompanied by a three-tier **Skill Matrix** (`Applied in Existing Projects`, `Currently Developing`, `Long-Term Interests`) and a **Currently Expanding Into Data Engineering & Cloud** roadmap:
 
-#### 1. InsightFlow — Retail Profit & Data Integrity Intelligence
+#### 1. InsightFlow — Retail Data Engineering, Data Quality & Decision Intelligence Platform
 - Source repository: [meetpokal1/InsightFlow](https://github.com/meetpokal1/InsightFlow)
 - Genuine runtime captures: [Streamlit screenshots](https://github.com/meetpokal1/InsightFlow/tree/main/screenshots/runtime)
 - Genuine Power BI captures: [Power BI screenshots](https://github.com/meetpokal1/InsightFlow/tree/main/screenshots/powerbi)
-- Project-specific proof links open the [DAX Measure Catalog](https://github.com/meetpokal1/InsightFlow/blob/main/powerbi/dax_measures.md), [Power Query scripts](https://github.com/meetpokal1/InsightFlow/blob/main/powerbi/power_query.md), and [data-preparation/QA notes](https://github.com/meetpokal1/InsightFlow/blob/main/documentation/data_quality.md).
-- The applied stack spans Python/Pandas, PostgreSQL/SQL, FastAPI, Power BI PBIP/TMDL with DAX and Power Query, Streamlit, an Excel/openpyxl assurance workpaper, Docker Compose, 234 automated tests (162 unit + 72 integration), and GitHub Actions CI.
-- Public interactive application: [Open InsightFlow live demo](https://insightflow-ikhorynlmhqxu9hyjitjvt.streamlit.app/) (Streamlit). The hosted version runs the bundled synthetic benchmark and does not accept visitor data uploads; local execution is also supported.
+- Project-specific proof links open the [ETL pipeline](https://github.com/meetpokal1/InsightFlow/blob/main/src/pipeline.py), [PostgreSQL views](https://github.com/meetpokal1/InsightFlow/blob/main/sql/schema/04_views.sql), [GitHub Actions CI workflow](https://github.com/meetpokal1/InsightFlow/blob/main/.github/workflows/tests.yml), [data-preparation/QA notes](https://github.com/meetpokal1/InsightFlow/blob/main/documentation/data_quality.md), [DAX Measure Catalog](https://github.com/meetpokal1/InsightFlow/blob/main/powerbi/dax_measures.md), and [Power Query scripts](https://github.com/meetpokal1/InsightFlow/blob/main/powerbi/power_query.md).
+- Applied stack: Python/Pandas ingestion & validation (`49,975 -> 47,814` valid rows, quarantine log), PostgreSQL 16 (8 core tables + `etl_quality_log` + `dim_date`, 10 B-tree indexes, 7 SQL views, 17 analytics queries), FastAPI (`/health` + 6 analytical endpoints), Docker Compose (`db`, `seed-demo`, `api`), Power BI PBIP/TMDL (4 pages, 27 active DAX measures / 29 formulas in TMDL), Streamlit, Excel/`openpyxl` workpaper, `240` automated tests (`168` unit/contract + `72` PostgreSQL integration) verified on GitHub Actions CI.
+- Public interactive application: [Open InsightFlow live demo](https://insightflow-ikhorynlmhqxu9hyjitjvt.streamlit.app/) (Streamlit). Runs locally or on Streamlit Community Cloud using the bundled synthetic benchmark (not a production cloud deployment).
 
-#### 2. MarketPulse India — Wholesale Commodity Price Intelligence
+#### 2. MarketPulse India — Large-Scale Data Processing, ETL & Analytical Data Quality Platform
 - Source repository: [meetpokal1/MarketPulseIndia](https://github.com/meetpokal1/MarketPulseIndia)
 - Live interactive dashboards: [Tableau Public Multi-Dashboard Suite](https://public.tableau.com/app/profile/meet.pokal/viz/MarketPulseIndiaEssentialCommodityPriceIntelligence_/Dashboard1-MarketPulse)
 - Verified implementation evidence:
-  - [Tableau Data Contract & QA Rules](https://github.com/meetpokal1/MarketPulseIndia/blob/main/documentation/TABLEAU_DATA_CONTRACT.md)
   - [Reproducible Data Cleaning & Transformation Pipeline](https://github.com/meetpokal1/MarketPulseIndia/blob/main/src/cleaning/pipeline.py)
+  - [Parquet & DuckDB Ingestion Loader](https://github.com/meetpokal1/MarketPulseIndia/blob/main/src/ingestion/loader.py)
+  - [Tableau Data Contract & QA Rules](https://github.com/meetpokal1/MarketPulseIndia/blob/main/documentation/TABLEAU_DATA_CONTRACT.md)
+  - [Regression Tests (26 local pytest checks)](https://github.com/meetpokal1/MarketPulseIndia/tree/main/tests)
   - [Econometric Panel Methodology (Statsmodels TWFE)](https://github.com/meetpokal1/MarketPulseIndia/blob/main/documentation/METHODOLOGY.md)
-  - [Automated Regression Tests (26 passing tests)](https://github.com/meetpokal1/MarketPulseIndia/tree/main/tests)
-- The applied stack spans DuckDB zero-copy SQL, Polars ETL, Python 3.11, Statsmodels, Tableau Public 2026.2, Streamlit scenario lab, and 26 automated pytest regression tests across 1.48M AGMARKNET wholesale records.
+- Applied stack: DuckDB zero-copy SQL, Polars & Pandas ETL, Parquet (`8.19 MB` local file across `1,481,324` AGMARKNET rows; `1,481,250` valid), Python 3.11+, Statsmodels TWFE, Tableau Public, Streamlit scenario lab, and `26` passing local `pytest` regression tests (historical batch file processing, no GitHub Actions CI).
 
-#### 3. Mumbai AirWatch — Pollution Episode Review & Evidence Intelligence
+#### 3. Mumbai AirWatch — Environmental Data Systems, Data Quality Engineering & Cloud-Hosted Application
 - Source repository: [meetpokal1/MumbaiAirWatch](https://github.com/meetpokal1/MumbaiAirWatch)
-- Live production application: [mumbai-airwatch.meetpokal.workers.dev](https://mumbai-airwatch.meetpokal.workers.dev)
+- Live static web application: [mumbai-airwatch.meetpokal.workers.dev](https://mumbai-airwatch.meetpokal.workers.dev)
 - Verified implementation evidence:
-  - [Episode Findings & Methodology](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/research/PHASE_E_PORTFOLIO_CASE_STUDY.md)
-  - [Data Contract & Quality Rules](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/research/DATA_CONTRACT.md)
   - [Static JSON Export Pipeline](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/tools/export_static_json.py)
-- The applied stack spans DuckDB, Polars, Apache Arrow, Python 3.11+ (minimum supported; verified on Python 3.14.8), React 18, TypeScript, Vite, Tailwind CSS, Apache ECharts, Leaflet, Cloudflare Workers Static Assets, and 122 automated test and deployment checks across 4 independent suites (72 pytest, 16 Vitest, 19 Playwright preview, 15 live edge QA).
+  - [Data Contract & Quality Rules](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/research/DATA_CONTRACT.md)
+  - [Episode Findings & Methodology](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/research/PHASE_E_PORTFOLIO_CASE_STUDY.md)
+  - [Release QA & Deployment Report](https://github.com/meetpokal1/MumbaiAirWatch/blob/main/research/PHASE_C_RELEASE_QA_REPORT.md)
+- Applied stack: DuckDB, Polars, Apache Arrow, Hive Parquet, Python 3.11+ (verified on 3.14.8), schema-versioned static JSON exports (`202` files), React 18, TypeScript, Vite, Tailwind CSS, Apache ECharts, Leaflet, Cloudflare Workers Static Assets (web app static hosting — separate from managed cloud data warehouses/ETL), and `122` documented verification checks (`72` pytest, `16` Vitest, `19` Playwright preview, `15` live edge QA).
 
 The reusable [Project Evidence Standard](PROJECT_EVIDENCE_STANDARD.md) defines how projects show a truthful, functional technology stack and verified evidence links.
 

@@ -40,22 +40,28 @@ Choose only the best 2–3 links for each project, not every item in a category.
 ## Applied project evidence
 
 ### 1. InsightFlow application
-The InsightFlow card links to the public hosted Streamlit demo, keeps the main repository and supporting dashboard gallery, and adds three links to real project artifacts:
-1. **DAX Measure Catalog** — `powerbi/dax_measures.md`
-2. **Power Query Scripts** — `powerbi/power_query.md`
-3. **Data Prep & QA Notes** — `documentation/data_quality.md`
+The InsightFlow card links to the public hosted Streamlit demo, keeps the main repository and supporting Power BI & Streamlit galleries, and highlights direct engineering and analytical artifacts:
+1. **ETL Pipeline** — `src/pipeline.py`
+2. **PostgreSQL Views & Model** — `sql/schema/04_views.sql`
+3. **CI Workflow (240 tests)** — `.github/workflows/tests.yml`
+4. **Data Prep & QA Notes** — `documentation/data_quality.md`
+5. **DAX Measure Catalog (27 active)** — `powerbi/dax_measures.md`
+6. **Power Query Scripts** — `powerbi/power_query.md`
 
 ### 2. MarketPulse India application
-The MarketPulse India card keeps the main repository and interactive Tableau suite, and adds three links to real project artifacts:
-1. **Tableau Data Contract & QA Rules** — `documentation/TABLEAU_DATA_CONTRACT.md`
-2. **Data Pipeline & Transformations** — `src/cleaning/pipeline.py`
-3. **Econometric Methodology** — `documentation/METHODOLOGY.md`
+The MarketPulse India card keeps the main repository and interactive Tableau suite, highlighting local Parquet/DuckDB/Polars engineering and econometric evidence (no CI workflow exists in the source repo; 26 local `pytest` regression tests verified):
+1. **Data Pipeline & Transformations** — `src/cleaning/pipeline.py`
+2. **Parquet & DuckDB Loader** — `src/ingestion/loader.py`
+3. **Tableau Data Contract & QA Rules** — `documentation/TABLEAU_DATA_CONTRACT.md`
+4. **Regression Tests (26 pytest)** — `tests/`
+5. **Econometric Methodology** — `documentation/METHODOLOGY.md`
 
 ### 3. Mumbai AirWatch application
-The Mumbai AirWatch card keeps the main repository and live Cloudflare Workers application, and adds three links to real project artifacts:
-1. **Episode Findings & Methodology** — `research/PHASE_E_PORTFOLIO_CASE_STUDY.md`
+The Mumbai AirWatch card keeps the main repository and Cloudflare Workers Static Assets deployment (`mumbai-airwatch.meetpokal.workers.dev`), highlighting multi-source ETL, structured JSON exports, and test evidence (separate from managed cloud warehouses/ETL):
+1. **Static JSON Export Pipeline** — `tools/export_static_json.py`
 2. **Data Contract & Quality Rules** — `research/DATA_CONTRACT.md`
-3. **Static JSON Export Pipeline** — `tools/export_static_json.py`
+3. **Episode Findings & Methodology** — `research/PHASE_E_PORTFOLIO_CASE_STUDY.md`
+4. **Release QA & Edge Verification** — `research/PHASE_C_RELEASE_QA_REPORT.md`
 
 ## Review checklist before a portfolio release
 
