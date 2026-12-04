@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InsightFlow Case Study — Meet Pokal | Data Engineering &amp; Analytics</title>
+  <meta name="description" content="Technical case study for InsightFlow: Python ingestion, cleaning and quarantine, PostgreSQL 16 star schema, FastAPI endpoints, Power BI PBIP/TMDL semantic model, Streamlit app, and 240 automated CI tests.">
+  <meta name="theme-color" content="#11151b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23eab04a%22><rect x=%223%22 y=%2212%22 width=%224%22 height=%229%22 rx=%221%22/><rect x=%2210%22 y=%227%22 width=%224%22 height=%2214%22 rx=%221%22/><rect x=%2217%22 y=%223%22 width=%224%22 height=%2218%22 rx=%221%22/></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+
+  <script src="../js/theme.js"></script>
+</head>
+<body id="top" data-base-path="../">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="ambient-data-field" aria-hidden="true">
+    <!-- Left Gutter: Ingestion & Transformation Pipeline (Data Engineering Focus) -->
+    <svg class="ambient-gutter-svg ambient-gutter-left" viewBox="0 0 160 840" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <!-- Continuous vertical pipeline bus connecting ingestion, transform & orchestration -->
+      <path class="ambient-flow-line" d="M 80 80 V 740" stroke="var(--border-subtle)" stroke-width="1" fill="none" opacity="0.5"/>
+      <circle class="ambient-pulse-travel-down" cx="80" cy="80" r="2.5" fill="var(--accent-teal)"/>
+
+      <g class="ambient-drift-slow" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.32">
+        <!-- Node 1 (Top): Schema Table & Ingest Stream -->
+        <g transform="translate(16 95)">
+          <line x1="64" y1="36" x2="128" y2="36" stroke="var(--border-subtle)" stroke-width="0.8" stroke-dasharray="2 4"/>
+          <rect x="0" y="0" width="128" height="74" rx="3" stroke="var(--accent-steel)" stroke-width="1"/>
+          <line x1="0" y1="16" x2="128" y2="16" stroke="var(--accent-teal)" stroke-width="1"/>
+          <line x1="0" y1="35" x2="128" y2="35" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <line x1="0" y1="54" x2="128" y2="54" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <line x1="38" y1="16" x2="38" y2="74" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <line x1="82" y1="16" x2="82" y2="74" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <circle class="ambient-data-pulse" cx="10" cy="8" r="2" fill="var(--accent-teal)" stroke="none"/>
+          <circle cx="18" cy="8" r="2" fill="var(--accent-amber)" stroke="none" opacity="0.8"/>
+          <path d="M8 25h20 M47 25h24 M91 25h25 M8 44h17 M47 44h24 M91 44h29 M8 63h20 M47 63h20 M91 63h21" stroke="var(--text-muted)" stroke-width="1.1"/>
+        </g>
+
+        <!-- Node 2 (Middle): Transformation Metric Sparkline & Plotted Points -->
+        <g class="ambient-drift-reverse" transform="translate(14 340)">
+          <path d="M0 0V84H132" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <path d="M0 21H132 M0 42H132 M0 63H132" stroke="var(--border-subtle)" stroke-width="0.7" stroke-dasharray="2 5"/>
+          <path d="M8 66 L28 54 L48 58 L68 32 L88 40 L108 16 L128 22" stroke="var(--accent-teal)" stroke-width="1.6" class="ambient-flow-line"/>
+          <circle cx="28" cy="54" r="2" fill="var(--accent-teal)" stroke="none"/>
+          <circle class="ambient-data-pulse" cx="68" cy="32" r="2.8" fill="var(--accent-amber)" stroke="none"/>
+          <circle cx="108" cy="16" r="2" fill="var(--accent-steel)" stroke="none"/>
+          <line x1="66" y1="42" x2="132" y2="42" stroke="var(--border-subtle)" stroke-width="0.8" stroke-dasharray="2 4"/>
+        </g>
+
+        <!-- Node 3 (Lower): Orchestration Router & Stage Gate -->
+        <g transform="translate(18 610)">
+          <path d="M8 18H48V0H88 M48 18V48H118" stroke="var(--accent-steel)" stroke-width="1"/>
+          <path d="M8 18H48V0H88 M48 18V48H118" stroke="var(--accent-teal)" stroke-width="1.4" stroke-dasharray="2 14" class="ambient-flow-line"/>
+          <rect x="0" y="9" width="16" height="16" rx="2" stroke="var(--accent-teal)" stroke-width="0.9"/>
+          <rect x="80" y="-8" width="16" height="16" rx="2" stroke="var(--accent-amber)" stroke-width="0.9"/>
+          <rect x="110" y="40" width="16" height="16" rx="2" stroke="var(--accent-steel)" stroke-width="0.9"/>
+          <circle class="ambient-data-pulse" cx="48" cy="18" r="2.8" fill="var(--accent-amber)" stroke="none"/>
+        </g>
+      </g>
+    </svg>
+
+    <!-- Right Gutter: Storage, Cloud Architecture & BI Delivery (Cloud Data Engineering Focus) -->
+    <svg class="ambient-gutter-svg ambient-gutter-right" viewBox="0 0 160 840" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <!-- Continuous vertical cloud pipeline line connecting database, cloud lake & BI -->
+      <path class="ambient-flow-line" d="M 80 80 V 740" stroke="var(--border-subtle)" stroke-width="1" fill="none" opacity="0.5"/>
+      <circle class="ambient-pulse-travel-down-delayed" cx="80" cy="80" r="2.5" fill="var(--accent-amber)"/>
+
+      <g class="ambient-drift-reverse" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.32">
+        <!-- Node 1 (Top): Relational Database 3NF Cylinder -->
+        <g transform="translate(36 90)">
+          <ellipse cx="44" cy="9" rx="40" ry="9" stroke="var(--accent-steel)" stroke-width="1.1"/>
+          <path d="M4 9V74C4 86 21.9 92 44 92S84 86 84 74V9" stroke="var(--accent-steel)" stroke-width="1.1"/>
+          <path d="M4 31C4 43 21.9 49 44 49S84 43 84 31 M4 53C4 65 21.9 71 44 71S84 65 84 53" stroke="var(--accent-teal)" stroke-width="0.9"/>
+          <circle class="ambient-data-pulse" cx="70" cy="22" r="2.6" fill="var(--accent-amber)" stroke="none"/>
+          <line x1="0" y1="40" x2="44" y2="40" stroke="var(--border-subtle)" stroke-width="0.8" stroke-dasharray="2 4"/>
+        </g>
+
+        <!-- Node 2 (Middle): Cloud Storage & CDC Stream Broker -->
+        <g transform="translate(30 345)">
+          <path d="M25 44H75C88 44 92 26 78 20C76 6 56 1 45 13C32 6 18 16 20 28C4 31 7 44 25 44Z" stroke="var(--accent-teal)" stroke-width="1.1"/>
+          <path d="M48 44V68H10 M48 68H90V86" stroke="var(--accent-steel)" stroke-width="1"/>
+          <path d="M48 44V68H10 M48 68H90V86" stroke="var(--accent-amber)" stroke-width="1.3" stroke-dasharray="3 14" class="ambient-flow-line"/>
+          <circle cx="10" cy="68" r="3.5" stroke="var(--accent-steel)" stroke-width="0.8"/>
+          <circle class="ambient-data-pulse" cx="90" cy="86" r="3.5" fill="var(--accent-amber)" stroke="none"/>
+          <circle cx="48" cy="68" r="2.6" fill="var(--accent-teal)" stroke="none"/>
+        </g>
+
+        <!-- Node 3 (Lower): BI Analytics Delivery & Threshold Matrix -->
+        <g transform="translate(28 620)">
+          <path d="M0 80H100 M0 0V80" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <path d="M0 20H100 M0 40H100 M0 60H100" stroke="var(--border-subtle)" stroke-width="0.7" stroke-dasharray="2 5"/>
+          <rect x="10" y="48" width="12" height="32" rx="1" fill="var(--accent-steel)" stroke="none" opacity="0.6"/>
+          <rect x="34" y="32" width="12" height="48" rx="1" fill="var(--accent-teal)" stroke="none" opacity="0.6"/>
+          <rect x="58" y="16" width="12" height="64" rx="1" fill="var(--accent-amber)" stroke="none" opacity="0.6"/>
+          <path d="M6 56L28 40L50 43L76 11L94 18" stroke="var(--accent-teal)" stroke-width="1.3" class="ambient-flow-line"/>
+          <circle class="ambient-data-pulse" cx="76" cy="11" r="2.8" fill="var(--accent-amber)" stroke="none"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <header class="site-header case-page-header" role="banner">
+    <div class="container nav-container">
+      <a href="../index.html" class="brand-identity" aria-label="Meet Pokal portfolio home">
+        <span class="brand-name">Meet Pokal</span>
+        <span class="brand-role">/ Data Engineering &amp; Analytics</span>
+      </a>
+
+      <div class="case-header-actions">
+        <a href="../index.html#projects" class="btn btn-secondary btn-sm case-back-link">
+          <span>&larr; Back to Portfolio</span>
+        </a>
+        <a href="https://github.com/meetpokal1/InsightFlow" class="btn btn-secondary btn-sm nav-social-link" target="_blank" rel="noopener noreferrer" aria-label="View InsightFlow GitHub repository">
+          <svg class="link-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>Repository</span>
+        </a>
+        <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle visual theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="reading-progress" aria-hidden="true">
+      <span class="reading-progress-fill" id="reading-progress-fill"></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="case-page-main">
+    <div class="container">
+      <nav class="case-breadcrumbs" aria-label="Breadcrumb">
+        <a href="../index.html">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="../index.html#projects">Projects</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">InsightFlow</span>
+      </nav>
+
+      <header class="case-page-hero project--steel">
+        <div class="project-header-top">
+          <div>
+            <span class="case-domain-tag">Retail Data Engineering, Data Quality &amp; Decision Intelligence Platform</span>
+            <h1 class="case-page-title">InsightFlow: Retail Data Engineering &amp; Decision Intelligence</h1>
+          </div>
+          <span class="status-pill status-pill-ok">GitHub Actions CI &middot; 240 tests passed &middot; Docker Compose</span>
+        </div>
+
+        <p class="case-page-summary">
+          End-to-end retail data engineering and BI platform converting messy CSV and Excel source extracts through deterministic Python ingestion, anomaly repair, quarantine logging, and a PostgreSQL 16 relational star schema into 17 SQL analytics queries, FastAPI routes, a version-controlled Power BI PBIP/TMDL semantic model, Excel workpapers, and a Streamlit dashboard.
+        </p>
+
+        <div class="deliverable-actions">
+          <a href="https://insightflow-ikhorynlmhqxu9hyjitjvt.streamlit.app/" data-project-demo="insightflow" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><span>Open Live Demo ↗</span></a>
+          <a href="https://github.com/meetpokal1/InsightFlow" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>View Repository ↗</span></a>
+          <a href="#visual-evidence" class="btn btn-secondary btn-sm"><span>Inspect Screenshots &amp; Power BI Views &darr;</span></a>
+        </div>
+
+        <div class="kpi-row" aria-label="InsightFlow Key Project Metrics">
+          <div class="kpi-cell">
+            <span class="kpi-num">240</span>
+            <span class="kpi-label">Automated Tests Passing in CI (168 Unit + 72 PostgreSQL)</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-num">95.7%</span>
+            <span class="kpi-label">Record Preservation (49,975 Raw &rarr; 47,814 Clean)</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-num">&#8377;20.90 Cr</span>
+            <span class="kpi-label">Validated Net Revenue &middot; Synthetic Data</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-num">20.3%</span>
+            <span class="kpi-label">Overall Gross Margin &middot; 449 Stock Positions</span>
+          </div>
+        </div>
+      </header>
+
+      <nav class="case-toc-nav" aria-label="Case study sections">
+        <ul class="case-toc-list">
+          <li><a href="#overview" class="case-toc-link">Overview</a></li>
+          <li><a href="#problems" class="case-toc-link">Problems</a></li>
+          <li><a href="#architecture" class="case-toc-link">Architecture</a></li>
+          <li><a href="#implementation" class="case-toc-link">Stack</a></li>
+          <li><a href="#quality" class="case-toc-link">Quality</a></li>
+          <li><a href="#results" class="case-toc-link">Results</a></li>
+          <li><a href="#visual-evidence" class="case-toc-link">Screenshots</a></li>
+          <li><a href="#evidence-links" class="case-toc-link">Links</a></li>
+          <li><a href="#limitations" class="case-toc-link">Limitations</a></li>
+        </ul>
+      </nav>
+
+      <!-- 1. Overview -->
+      <section id="overview" class="case-section-block project--steel" aria-labelledby="overview-heading">
+        <span class="case-section-kicker">01 / PROJECT OVERVIEW</span>
+        <h2 id="overview-heading" class="case-section-heading">Why InsightFlow Was Built &amp; Who It Serves</h2>
+        <div class="project-business-value" style="margin-bottom: 0;">
+          <div class="business-value-grid">
+            <div class="business-value-col">
+              <span class="business-value-kicker">WHO IT IS FOR</span>
+              <p>Data engineering, BI, retail operations, and finance teams at multi-location retailers reconciling recurring sales and inventory extracts where repeatable checks and traceable lineage matter.</p>
+            </div>
+            <div class="business-value-col">
+              <span class="business-value-kicker">HOW THE SYSTEM WORKS</span>
+              <p>The pipeline ingests raw exports as text, repairs clear defects, quarantines invalid records, loads PostgreSQL 16 atomically in a single transaction, and powers 17 SQL analytics queries, FastAPI endpoints, a Power BI PBIP model, Excel workpapers, and Streamlit.</p>
+            </div>
+            <div class="business-value-col">
+              <span class="business-value-kicker">VERIFIED OUTCOMES</span>
+              <p>Reconciles 49,975 raw rows to 47,814 clean records (95.7% preservation), resolves 40 duplicate customer accounts (&#8377;5.87M), repairs swapped SKU prices (-&#8377;2.87M false loss prevented), and passes 240 tests in CI.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Business & Engineering Problems -->
+      <section id="problems" class="case-section-block project--steel" aria-labelledby="problems-heading">
+        <span class="case-section-kicker">02 / PROBLEM &amp; OBJECTIVES</span>
+        <h2 id="problems-heading" class="case-section-heading">Business Problem &amp; Engineering Challenge</h2>
+        <div class="project-problems-grid" style="margin-bottom: 0;">
+          <div class="project-problem-box">
+            <span class="project-problem-kicker">Business Problem</span>
+            <p>Retail teams combine sales and inventory files exported from separate POS, accounting, and warehouse systems. Duplicate customers, extreme quantity errors, mismatched order totals, and missing reorder thresholds distort profit reports&mdash;overstating synthetic revenue by &#8377;22.09 crore (+105.7%) before cleaning&mdash;and hide stockout risks.</p>
+          </div>
+          <div class="project-problem-box project-problem-box--engineering">
+            <span class="project-problem-kicker">Engineering Problem</span>
+            <p>Source exports arrive across 8 CSV and Excel files with mixed date formats, currency text, broken foreign keys, swapped cost/selling prices, and split customer IDs. Without deterministic text-first ingestion, schema validation gates, quarantine logging, and centralized SQL views, downstream APIs and BI tools diverge.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Architecture & Pipeline Lifecycle -->
+      <section id="architecture" class="case-section-block project--steel" aria-labelledby="architecture-heading">
+        <span class="case-section-kicker">03 / SYSTEM ARCHITECTURE &amp; DATA LIFECYCLE</span>
+        <h2 id="architecture-heading" class="case-section-heading">Five-Stage Local Batch ETL &amp; Analytical Serving Architecture</h2>
+
+        <div class="pipeline-flow-strip" aria-label="InsightFlow data pipeline lifecycle">
+          <div class="pipeline-flow-header">
+            <span class="pipeline-flow-kicker">Implemented Pipeline Lifecycle</span>
+            <span class="pipeline-flow-scope">Local Batch ETL &middot; Docker Compose &middot; GitHub Actions CI</span>
+          </div>
+          <div class="pipeline-flow-nodes">
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">01 / SOURCE</span>
+              <strong>Raw CSV / Excel</strong>
+              <span>8 files &middot; 49,975 rows</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">02 / INGEST</span>
+              <strong>Python Ingestion</strong>
+              <span>Text-first &amp; profiling</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">03 / VALIDATE</span>
+              <strong>Clean &amp; Quarantine</strong>
+              <span>Rules &middot; Dedup &middot; Reject log</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">04 / STORE</span>
+              <strong>PostgreSQL 16</strong>
+              <span>Star schema &middot; 10 tables &middot; 7 views</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">05 / SERVE</span>
+              <strong>SQL / FastAPI / BI</strong>
+              <span>17 queries &middot; Power BI &middot; Streamlit</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="blueprint-card" id="systems-blueprint" data-ui="blueprint">
+          <div class="blueprint-header">
+            <div class="blueprint-header-left">
+              <span class="blueprint-spec-id">SPEC // ENG-DS-01</span>
+              <div class="blueprint-heading-copy">
+                <span class="blueprint-title-text">InsightFlow Data Systems Blueprint</span>
+                <span class="blueprint-subtitle-text">Python ingestion and validation &rarr; PostgreSQL analytical model &rarr; SQL and API consumers &rarr; Power BI reporting and business decisions</span>
+              </div>
+            </div>
+            <div class="blueprint-meta-tags">
+              <span class="blueprint-status-indicator"><span class="blueprint-pulse-dot"></span> PROJECT ARCHITECTURE</span>
+              <span class="blueprint-scale-tag">END-TO-END DATA FLOW</span>
+            </div>
+          </div>
+
+          <div class="blueprint-canvas-wrap" aria-label="Implemented InsightFlow architecture from messy source files to business decisions">
+            <svg class="blueprint-svg" viewBox="0 0 1000 320" width="1000" height="320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five-stage architecture: raw CSV and Excel files, Python ingestion and validation, PostgreSQL analytical model, SQL and API analytics with Power BI, then business decisions and data assurance">
+              <defs>
+                <pattern id="bp-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--border-subtle)" stroke-width="0.5" stroke-opacity="0.35"/></pattern>
+                <marker id="bp-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M 1 1 L 7 4 L 1 7 z" fill="var(--accent-amber)"/></marker>
+              </defs>
+              <rect x="0" y="0" width="1000" height="320" fill="var(--bg-canvas)"/>
+              <rect x="0" y="0" width="1000" height="320" fill="url(#bp-grid)"/>
+              <rect x="8" y="8" width="984" height="304" fill="none" stroke="var(--border-subtle)" stroke-width="1" stroke-opacity="0.6"/>
+              <rect x="12" y="12" width="976" height="296" fill="none" stroke="var(--border-subtle)" stroke-width="0.5" stroke-opacity="0.3" stroke-dasharray="4 2"/>
+              <g stroke="var(--accent-amber)" stroke-width="1" opacity="0.75">
+                <path d="M 18 24 L 30 24 M 24 18 L 24 30"/><path d="M 970 24 L 982 24 M 976 18 L 976 30"/>
+                <path d="M 18 296 L 30 296 M 24 290 L 24 302"/><path d="M 970 296 L 982 296 M 976 290 L 976 302"/>
+              </g>
+              <text x="42" y="33" font-size="9" fill="var(--text-muted)">INSIGHTFLOW // DATA-LIFECYCLE-01</text>
+              <text x="500" y="49" font-size="9.5" font-weight="600" fill="var(--text-secondary)" text-anchor="middle">FROM MESSY FILES TO AUDITABLE BUSINESS DECISIONS</text>
+              <text x="958" y="33" font-size="9" fill="var(--status-ok-text)" text-anchor="end">IMPLEMENTED STACK</text>
+              <g>
+                <text x="104" y="88" font-size="8" fill="var(--accent-teal)" text-anchor="middle" letter-spacing="0.8">01 / SOURCE</text>
+                <rect x="24" y="99" width="160" height="145" rx="3" fill="var(--bg-surface)" stroke="var(--accent-teal)" stroke-width="1.2" stroke-opacity="0.7"/>
+                <path d="M 36 110 H 172" stroke="var(--accent-teal)" stroke-width="1" stroke-opacity="0.45"/>
+                <text x="104" y="130" font-family="var(--font-sans)" font-size="11.5" font-weight="600" fill="var(--text-primary)" text-anchor="middle">Raw files</text>
+                <text x="104" y="158" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">8 CSV / XLSX sources</text><text x="104" y="176" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Inconsistent fields</text><text x="104" y="194" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Duplicate / invalid rows</text>
+              </g>
+              <g>
+                <text x="302" y="88" font-size="8" fill="var(--accent-amber)" text-anchor="middle" letter-spacing="0.8">02 / TRANSFORM</text>
+                <rect x="222" y="99" width="160" height="145" rx="3" fill="var(--bg-surface)" stroke="var(--accent-amber)" stroke-width="1.2" stroke-opacity="0.7"/>
+                <path d="M 234 110 H 370" stroke="var(--accent-amber)" stroke-width="1" stroke-opacity="0.45"/>
+                <text x="302" y="130" font-family="var(--font-sans)" font-size="11.5" font-weight="600" fill="var(--text-primary)" text-anchor="middle">Python ETL</text>
+                <text x="302" y="158" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Profile and standardize</text><text x="302" y="176" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Validate keys and rules</text><text x="302" y="194" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Quarantine + merge log</text>
+              </g>
+              <g>
+                <text x="500" y="88" font-size="8" fill="var(--accent-steel)" text-anchor="middle" letter-spacing="0.8">03 / MODEL</text>
+                <rect x="420" y="99" width="160" height="145" rx="3" fill="var(--bg-surface)" stroke="var(--accent-steel)" stroke-width="1.2" stroke-opacity="0.7"/>
+                <path d="M 432 110 H 568" stroke="var(--accent-steel)" stroke-width="1" stroke-opacity="0.45"/>
+                <text x="500" y="130" font-family="var(--font-sans)" font-size="11.5" font-weight="600" fill="var(--text-primary)" text-anchor="middle">PostgreSQL</text>
+                <text x="500" y="158" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Relational star schema</text><text x="500" y="176" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Constraints + indexes</text><text x="500" y="194" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Shared analytical views</text>
+              </g>
+              <g>
+                <text x="698" y="88" font-size="8" fill="var(--accent-rose)" text-anchor="middle" letter-spacing="0.8">04 / ANALYZE</text>
+                <rect x="618" y="99" width="160" height="145" rx="3" fill="var(--bg-surface)" stroke="var(--accent-rose)" stroke-width="1.2" stroke-opacity="0.7"/>
+                <path d="M 630 110 H 766" stroke="var(--accent-rose)" stroke-width="1" stroke-opacity="0.45"/>
+                <text x="698" y="130" font-family="var(--font-sans)" font-size="11.5" font-weight="600" fill="var(--text-primary)" text-anchor="middle">Analytics layer</text>
+                <text x="698" y="158" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">17 SQL questions</text><text x="698" y="176" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">FastAPI endpoints</text><text x="698" y="194" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Power BI + local dashboard</text>
+              </g>
+              <g>
+                <text x="896" y="88" font-size="8" fill="var(--accent-teal)" text-anchor="middle" letter-spacing="0.8">05 / DECIDE</text>
+                <rect x="816" y="99" width="160" height="145" rx="3" fill="var(--bg-surface)" stroke="var(--accent-teal)" stroke-width="1.2" stroke-opacity="0.7"/>
+                <path d="M 828 110 H 964" stroke="var(--accent-teal)" stroke-width="1" stroke-opacity="0.45"/>
+                <text x="896" y="130" font-family="var(--font-sans)" font-size="11.5" font-weight="600" fill="var(--text-primary)" text-anchor="middle">Business action</text>
+                <text x="896" y="158" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Margin investigation</text><text x="896" y="176" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Replenishment priorities</text><text x="896" y="194" font-family="var(--font-sans)" font-size="8.3" fill="var(--text-secondary)" text-anchor="middle">Data assurance trail</text>
+              </g>
+              <path d="M 184 171 H 217" class="blueprint-bus-line" stroke="var(--accent-teal)" stroke-width="1.6" marker-end="url(#bp-arrow)"/><circle cx="200" cy="171" r="2.5" fill="var(--accent-teal)"/>
+              <path d="M 382 171 H 415" class="blueprint-bus-line" stroke="var(--accent-amber)" stroke-width="1.6" marker-end="url(#bp-arrow)"/><circle cx="398" cy="171" r="2.5" fill="var(--accent-amber)"/>
+              <path d="M 580 171 H 613" class="blueprint-bus-line" stroke="var(--accent-steel)" stroke-width="1.6" marker-end="url(#bp-arrow)"/><circle cx="596" cy="171" r="2.5" fill="var(--accent-steel)"/>
+              <path d="M 778 171 H 811" class="blueprint-bus-line" stroke="var(--accent-rose)" stroke-width="1.6" marker-end="url(#bp-arrow)"/><circle cx="794" cy="171" r="2.5" fill="var(--accent-rose)"/>
+              <path d="M 75 270 H 925" stroke="var(--border-strong)" stroke-width="0.8" stroke-dasharray="3 5"/>
+              <text x="500" y="286" font-size="8.5" fill="var(--text-muted)" text-anchor="middle">CROSS-CUTTING CONTROLS &middot; DATA CONTRACTS &middot; AUTOMATED TESTS &middot; KPI DEFINITIONS &middot; REVIEWABLE EVIDENCE</text>
+              <text x="500" y="307" font-size="8" fill="var(--text-muted)" text-anchor="middle">INSIGHTFLOW // SYSTEM ARCHITECTURE // VERIFIED SOURCES</text>
+            </svg>
+          </div>
+
+          <div class="blueprint-footer">
+            <div class="blueprint-legend">
+              <span class="blueprint-legend-item"><span class="blueprint-legend-color blueprint-legend-teal"></span> Source</span>
+              <span class="blueprint-legend-item"><span class="blueprint-legend-color blueprint-legend-amber"></span> Transform</span>
+              <span class="blueprint-legend-item"><span class="blueprint-legend-color blueprint-legend-steel"></span> Model</span>
+              <span class="blueprint-legend-item"><span class="blueprint-legend-color blueprint-legend-teal"></span> Analyze</span>
+              <span class="blueprint-legend-item"><span class="blueprint-legend-color blueprint-legend-rose"></span> Decide</span>
+            </div>
+            <span>TESTED PIPELINE / SHARED KPI RULES</span>
+          </div>
+        </div>
+        <p class="blueprint-disclaimer"><strong>Architecture Context:</strong> Schematic of the verified InsightFlow implementation: Python ingestion and cleaning, PostgreSQL persistence and shared analytical views, SQL/API/BI consumers, and audit-ready quality evidence. Docker Compose orchestrates the local PostgreSQL + seed + FastAPI environment; the public Streamlit app explores the bundled synthetic benchmark and is not a production cloud deployment.</p>
+      </section>
+
+      <!-- 4. Detailed Implementation & Technology Stack -->
+      <section id="implementation" class="case-section-block project--steel" aria-labelledby="implementation-heading">
+        <span class="case-section-kicker">04 / IMPLEMENTATION &amp; TECHNOLOGY STACK</span>
+        <h2 id="implementation-heading" class="case-section-heading">Database Schema, Containerization, API &amp; BI Layer</h2>
+
+        <div class="case-facts-grid">
+          <div class="case-fact-card">
+            <h3>PostgreSQL 16 Dimensional Star Schema</h3>
+            <ul class="case-prose-list">
+              <li>10 PostgreSQL tables total: 8 core domain tables with <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, and <code>CHECK</code> constraints plus <code>dim_date</code> and <code>etl_quality_log</code>.</li>
+              <li>10 B-tree indexes, including a partial index scoped to completed orders for analytical query responsiveness.</li>
+              <li>7 centralized PostgreSQL SQL views feeding 17 analytical business queries so downstream consumers share identical logic.</li>
+            </ul>
+          </div>
+          <div class="case-fact-card">
+            <h3>FastAPI, Power BI (PBIP/TMDL), Excel &amp; Docker</h3>
+            <ul class="case-prose-list">
+              <li>FastAPI service exposing 6 analytical routes alongside <code>/health</code>, orchestrated locally with <code>db</code> and <code>seed-demo</code> via Docker Compose.</li>
+              <li>Version-controlled Power BI PBIP/TMDL semantic model featuring 4 report pages, Power Query (M), 27 active DAX measures, and 29 TMDL measure formulas.</li>
+              <li>Automated Excel/openpyxl workpapers and interactive Streamlit runtime views built over validated benchmark outputs.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="project-engineering-spec" style="margin-top: 0;">
+          <div class="project-spec-col">
+            <span class="project-spec-kicker">Actual Implementation</span>
+            <ul class="project-spec-list">
+              <li>Text-first Pandas ingestion &amp; profiling (<code>src/ingestion/</code>)</li>
+              <li>Rule-based cleaning, entity deduplication &amp; <code>assert_valid</code> gate</li>
+              <li>Single-transaction PostgreSQL 16 load with PK/FK/CHECK constraints</li>
+              <li>Docker Compose stack (<code>postgres:16</code>, seed job, FastAPI service)</li>
+              <li>GitHub Actions CI running 240 pytest tests &amp; Ruff against Postgres</li>
+            </ul>
+          </div>
+          <div class="project-spec-col">
+            <span class="project-spec-kicker">Engineering Concepts Demonstrated</span>
+            <ul class="project-spec-list">
+              <li>Quarantine pattern (<code>rejected/*.csv</code> + <code>etl_quality_log</code>)</li>
+              <li>Transactional full-refresh loading with pre-load schema gates</li>
+              <li>Dimensional star schema &amp; single-source-of-truth SQL views</li>
+              <li>Containerized multi-service reproducibility via Docker Compose</li>
+              <li>Automated unit, SQL parity, API &amp; PBIP contract testing</li>
+            </ul>
+          </div>
+          <div class="project-spec-col">
+            <span class="project-spec-kicker">CI &amp; Reproducibility</span>
+            <ul class="project-spec-list">
+              <li>240 automated pytest cases (168 unit/contract + 72 PostgreSQL integration)</li>
+              <li>Ruff lint and formatting verification running on GitHub Actions CI</li>
+              <li>Parity validation comparing SQL views against API and Power BI outputs</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="project-stack-heading">Verified Technology Stack</h3>
+        <ul class="tag-list" aria-label="InsightFlow technologies">
+          <li class="tag-item">Python 3.11+</li>
+          <li class="tag-item">Pandas &amp; NumPy</li>
+          <li class="tag-item">PostgreSQL 16 &middot; Star Schema</li>
+          <li class="tag-item">SQL (17 Queries &middot; 7 Views)</li>
+          <li class="tag-item">SQLAlchemy &amp; psycopg2</li>
+          <li class="tag-item">FastAPI &amp; Pydantic</li>
+          <li class="tag-item">Docker &amp; Docker Compose</li>
+          <li class="tag-item">GitHub Actions CI</li>
+          <li class="tag-item">pytest (240 Tests) &middot; Ruff</li>
+          <li class="tag-item">Power BI (PBIP/TMDL &middot; 27 Active DAX / 29 TMDL)</li>
+          <li class="tag-item">Power Query (M)</li>
+          <li class="tag-item">Streamlit &middot; Plotly</li>
+          <li class="tag-item">Excel &middot; openpyxl</li>
+        </ul>
+      </section>
+
+      <!-- 5. Data Quality & Validation -->
+      <section id="quality" class="case-section-block project--steel" aria-labelledby="quality-heading">
+        <span class="case-section-kicker">05 / DATA QUALITY, VALIDATION &amp; TESTING</span>
+        <h2 id="quality-heading" class="case-section-heading">Row-Level Conservation, Deduplication &amp; Automated Verification</h2>
+        <div class="case-facts-grid" style="margin-bottom: 0;">
+          <div class="case-fact-card">
+            <h3>Reconciliation &amp; Defect Quarantine</h3>
+            <p>The cleaning pipeline reconciles <strong>49,975 raw records</strong> down to <strong>47,814 clean records (95.7% preservation)</strong> across 8 table conservation checks with zero unexplained gaps: 512 exact duplicates dropped, 40 duplicate customer accounts merged (reconciling &#8377;5.87M), swapped SKU cost/selling prices repaired (-&#8377;2.87M false loss prevented), and 1,609 invalid rows quarantined to CSV and logged in <code>etl_quality_log</code>.</p>
+          </div>
+          <div class="case-fact-card">
+            <h3>240 Automated Tests in GitHub Actions CI</h3>
+            <p>All ingestion rules, PostgreSQL constraints, SQL view parity, FastAPI contracts, and Power BI PBIP/TMDL formulas are continuously checked by <strong>240 pytest tests</strong> (<strong>168 unit/contract tests</strong> plus <strong>72 live PostgreSQL integration tests</strong>) alongside Ruff lint and formatting enforcement in GitHub Actions CI.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Results -->
+      <section id="results" class="case-section-block project--steel" aria-labelledby="results-heading">
+        <span class="case-section-kicker">06 / RESULTS &amp; MEASURABLE OUTCOMES</span>
+        <h2 id="results-heading" class="case-section-heading">Verified Analytical Findings (Synthetic Retail Benchmark)</h2>
+        <div class="insightflow-outcomes" style="margin-bottom: 0;" aria-label="Business questions answered by InsightFlow">
+          <article class="insightflow-outcome">
+            <span class="insightflow-outcome-kicker">BUSINESS FINDING</span>
+            <h4>Revenue is not the same as profit</h4>
+            <p>Basmati Rice 5kg leads product revenue at about &#8377;1.65 Cr, yet its modeled gross margin is only 2.15% (about &#8377;3.54L gross profit).</p>
+          </article>
+          <article class="insightflow-outcome">
+            <span class="insightflow-outcome-kicker">SCENARIO ANALYSIS</span>
+            <h4>Stress-test a pricing decision</h4>
+            <p>Under the stated model assumptions, a 3% price adjustment can tolerate up to a 58.3% unit-volume decline before gross profit falls below baseline. This is a scenario, not a forecast.</p>
+          </article>
+          <article class="insightflow-outcome">
+            <span class="insightflow-outcome-kicker">OPERATIONAL ACTION</span>
+            <h4>Prioritize stock exposure</h4>
+            <p>40 stock positions are truly out of stock, 96 are below reorder, and the replenishment heuristic suggests 5,791 units at an estimated &#8377;9.66L cost across 449 stock positions.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7. Visual Evidence & Galleries -->
+      <section id="visual-evidence" class="case-section-block project--steel" aria-labelledby="evidence-heading">
+        <span class="case-section-kicker">07 / SCREENSHOTS, RUNTIME VIEWS &amp; POWER BI PBIP</span>
+        <h2 id="evidence-heading" class="case-section-heading">Streamlit Runtime &amp; Power BI Desktop Evidence Gallery (10 Views)</h2>
+        <p class="case-section-lead">Select any Streamlit application capture or Power BI Desktop PBIP view below to inspect it at full resolution in the interactive keyboard-accessible viewer.</p>
+
+        <div class="project-screenshot-frame">
+          <div class="browser-header-bar">
+            <div class="window-dots">
+              <span class="window-dot dot-red"></span>
+              <span class="window-dot dot-yellow"></span>
+              <span class="window-dot dot-green"></span>
+            </div>
+            <span class="browser-address">Streamlit Analytics Runtime &middot; Executive Overview</span>
+            <a href="https://insightflow-ikhorynlmhqxu9hyjitjvt.streamlit.app/"
+               data-project-demo="insightflow"
+               target="_blank" rel="noopener noreferrer"
+               class="project-live-badge"
+               title="Open the live Streamlit application in a new tab">
+              <span>Live Application ↗</span>
+            </a>
+          </div>
+          <div class="screenshot-img-wrap">
+            <a href="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/runtime/01_executive_overview.png"
+               class="screenshot-lightbox-trigger"
+               data-lightbox="insightflow"
+               data-index="0"
+               data-title="Streamlit Analytics Runtime &middot; Executive Overview"
+               data-caption="Live KPI strip (&#8377;209.03M Net Revenue, 20.3% Gross Margin, &#8377;42.36M GP, 7,878 Orders), monthly revenue trend, and category composition."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Streamlit Executive Overview in viewer">
+              <img src="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/runtime/01_executive_overview.png"
+                   alt="InsightFlow Streamlit Executive Overview dashboard with net revenue &#8377;209.03M, gross profit &#8377;42.36M, margin 20.3%, 7,878 orders, monthly revenue trend, and category composition. All figures are synthetic."
+                   class="screenshot-img" loading="lazy" width="1600" height="900">
+            </a>
+          </div>
+          <figcaption class="screenshot-caption">
+            <span>01 / Streamlit Executive Overview &middot; Live KPI strip (&#8377;209.03M revenue, 20.3% margin), monthly trajectory, and category composition. Select to open full size.</span>
+          </figcaption>
+        </div>
+
+        <div class="runtime-gallery" aria-label="Streamlit runtime application views">
+          <div class="runtime-gallery-header">
+            <span class="runtime-gallery-kicker">STREAMLIT ANALYTICS RUNTIME VIEWS (02&ndash;05)</span>
+            <span class="runtime-gallery-hint">Select any capture to enlarge in viewer</span>
+          </div>
+          <div class="runtime-gallery-grid">
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/runtime/02_sales_and_products.png"
+               data-lightbox="insightflow"
+               data-index="1"
+               data-title="Streamlit Runtime &middot; Sales &amp; Category Margins"
+               data-caption="Product-level revenue and margin breakdown. Identifies high-revenue low-margin items such as Basmati Rice 5kg (&#8377;16.53M revenue at 2.15% margin)."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Sales and Category Margins in viewer">
+              <div class="runtime-thumb-head">
+                <span class="runtime-thumb-tag">02 / SALES &amp; MARGINS</span>
+                <span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span>
+              </div>
+              <div class="runtime-thumb-img-wrap">
+                <img src="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/runtime/02_sales_and_products.png"
+                     alt="InsightFlow Sales and Products view showing SKU margin analysis"
+                     loading="lazy" width="800" height="450">
+              </div>
+              <div class="runtime-thumb-body">
+                <h4>Sales &amp; Margin Dilution</h4>
+                <p>Product profit leak analysis &amp; SKU revenue share</p>
+              </div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/runtime/02_price_sensitivity_simulator.png"
+               data-lightbox="insightflow"
+               data-index="2"
+               data-title="Streamlit Runtime &middot; Price Sensitivity Simulator"
+               data-caption="What-if elasticity simulator showing how a 3% price adjustment on Basmati Rice can tolerate up to a 58.3% unit volume decline before gross profit drops below baseline."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Price Sensitivity Simulator in viewer">
+              <div class="runtime-thumb-head">
+                <span class="runtime-thumb-tag">03 / SIMULATOR</span>
+                <span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span>
+              </div>
+              <div class="runtime-thumb-img-wrap">
+                <img src="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/runtime/02_price_sensitivity_simulator.png"
+                     alt="InsightFlow Price Sensitivity Simulator showing 58.3% break-even volume drop buffer"
+                     loading="lazy" width="800" height="450">
+              </div>
+              <div class="runtime-thumb-body">
+                <h4>Price Sensitivity Simulator</h4>
+                <p>What-if modeling with 58.3% break-even buffer</p>
+              </div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/runtime/03_inventory_intelligence.png"
+               data-lightbox="insightflow"
+               data-index="3"
+               data-title="Streamlit Runtime &middot; Inventory Decisions"
+               data-caption="Real-time stockout exposure (40 stockouts, 96 below reorder, ~&#8377;2.25 Cr / &#8377;22.49M stock value) with operational indicator badges and &#8377;9.66L replenishment queue."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Inventory Intelligence in viewer">
+              <div class="runtime-thumb-head">
+                <span class="runtime-thumb-tag">04 / INVENTORY</span>
+                <span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span>
+              </div>
+              <div class="runtime-thumb-img-wrap">
+                <img src="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/runtime/03_inventory_intelligence.png"
+                     alt="InsightFlow Inventory Intelligence view with stockout alerts and operational badges"
+                     loading="lazy" width="800" height="450">
+              </div>
+              <div class="runtime-thumb-body">
+                <h4>Inventory Decisions</h4>
+                <p>Stockout exposure (40) &amp; replenishment priorities</p>
+              </div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/runtime/04_customers_and_data_quality.png"
+               data-lightbox="insightflow"
+               data-index="4"
+               data-title="Streamlit Runtime &middot; Customers &amp; Data Quality"
+               data-caption="Pipeline data reconciliation verifying 49,975 raw records to 47,814 clean records (95.7% conservation rate) across 8 balance checks."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Customers and Data Quality in viewer">
+              <div class="runtime-thumb-head">
+                <span class="runtime-thumb-tag">05 / DATA QUALITY</span>
+                <span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span>
+              </div>
+              <div class="runtime-thumb-img-wrap">
+                <img src="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/runtime/04_customers_and_data_quality.png"
+                     alt="InsightFlow Customers and Data Quality view showing record conservation and deduplication"
+                     loading="lazy" width="800" height="450">
+              </div>
+              <div class="runtime-thumb-body">
+                <h4>Customer &amp; Data Quality</h4>
+                <p>95.7% retention &amp; 8 conservation balance checks</p>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="runtime-gallery" style="margin-top: var(--space-24);" aria-label="Power BI PBIP Desktop reports and semantic model">
+          <div class="runtime-gallery-header">
+            <span class="runtime-gallery-kicker">POWER BI PBIP REPORTS &amp; SEMANTIC MODEL (06&ndash;10)</span>
+            <span class="runtime-gallery-hint">27 Active DAX Measures &middot; 29 TMDL Formulas</span>
+          </div>
+          <div class="insightflow-evidence-grid">
+            <a class="insightflow-evidence-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/Executive%20Profitability.png"
+               data-lightbox="insightflow"
+               data-index="5"
+               data-title="Power BI PBIP &middot; Executive Profitability"
+               data-caption="Executive dashboard in Power BI Desktop showing monthly revenue trajectories, gross profit margins, and category contribution."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open full-size Executive Profitability screenshot">
+              <div class="insightflow-evidence-card-head"><span class="insightflow-evidence-index">06 / POWER BI EXECUTIVE</span><span aria-hidden="true">&#x2922;</span></div>
+              <div class="insightflow-evidence-image"><img src="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/Executive%20Profitability.png" alt="Power BI Executive Profitability dashboard" loading="lazy" width="1600" height="900"></div>
+              <div class="insightflow-evidence-body"><h3>Executive Profitability</h3><p>Power BI report page with monthly revenue and margin analysis.</p></div>
+            </a>
+
+            <a class="insightflow-evidence-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/Margin%20Investigation.png"
+               data-lightbox="insightflow"
+               data-index="6"
+               data-title="Power BI PBIP &middot; Margin Investigation"
+               data-caption="Deep dive into margin compression across product categories and SKU-level profitability drivers."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open full-size Margin Investigation screenshot">
+              <div class="insightflow-evidence-card-head"><span class="insightflow-evidence-index">07 / MARGIN INVESTIGATION</span><span aria-hidden="true">&#x2922;</span></div>
+              <div class="insightflow-evidence-image"><img src="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/Margin%20Investigation.png" alt="Power BI page showing product margin and price-sensitivity investigation" loading="lazy" width="1600" height="900"></div>
+              <div class="insightflow-evidence-body"><h3>Margin Investigation</h3><p>Product profitability and the modeled price-sensitivity scenario.</p></div>
+            </a>
+
+            <a class="insightflow-evidence-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/Inventory%20Decisions.png"
+               data-lightbox="insightflow"
+               data-index="7"
+               data-title="Power BI PBIP &middot; Inventory Decisions"
+               data-caption="Warehouse and store replenishment prioritization, stockout exposure analysis, and safety-stock recommendations."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open full-size Inventory Decisions screenshot">
+              <div class="insightflow-evidence-card-head"><span class="insightflow-evidence-index">08 / INVENTORY DECISIONS</span><span aria-hidden="true">&#x2922;</span></div>
+              <div class="insightflow-evidence-image"><img src="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/Inventory%20Decisions.png" alt="Power BI page showing inventory health, stockouts, reorder exposure, and replenishment queue" loading="lazy" width="1600" height="900"></div>
+              <div class="insightflow-evidence-body"><h3>Inventory Decisions</h3><p>Stockout exposure, reorder priorities, and estimated replenishment cost.</p></div>
+            </a>
+
+            <a class="insightflow-evidence-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/Data%20Integrity%20and%20Pipeline%20Assurance.png"
+               data-lightbox="insightflow"
+               data-index="8"
+               data-title="Power BI PBIP &middot; Data Integrity &amp; Pipeline Assurance"
+               data-caption="Audit verification view confirming exact record conservation, quarantined records, deduplication, and relational integrity."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open full-size Pipeline Assurance screenshot">
+              <div class="insightflow-evidence-card-head"><span class="insightflow-evidence-index">09 / DATA ASSURANCE</span><span aria-hidden="true">&#x2922;</span></div>
+              <div class="insightflow-evidence-image"><img src="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/Data%20Integrity%20and%20Pipeline%20Assurance.png" alt="Power BI page showing raw-to-clean record conservation and quality dispositions" loading="lazy" width="1600" height="900"></div>
+              <div class="insightflow-evidence-body"><h3>Pipeline Assurance</h3><p>Record conservation, deduplication, quarantines, and load outcomes.</p></div>
+            </a>
+
+            <a class="insightflow-evidence-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/Semantic%20Model%20Architecture.png"
+               data-lightbox="insightflow"
+               data-index="9"
+               data-title="Power BI PBIP &middot; Semantic Model Architecture"
+               data-caption="Version-controlled PBIP/TMDL semantic model diagram showcasing the star schema: fact tables, dimension tables, and 1-to-many relationships."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open full-size Semantic Model screenshot">
+              <div class="insightflow-evidence-card-head"><span class="insightflow-evidence-index">10 / MODEL ARCHITECTURE</span><span aria-hidden="true">&#x2922;</span></div>
+              <div class="insightflow-evidence-image"><img src="https://raw.githubusercontent.com/meetpokal1/InsightFlow/main/screenshots/Semantic%20Model%20Architecture.png" alt="Power BI Desktop semantic model tables and relationships" loading="lazy" width="1600" height="900"></div>
+              <div class="insightflow-evidence-body"><h3>Semantic Model</h3><p>Relationships and the version-controlled semantic model.</p></div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Direct GitHub Evidence & Live Links -->
+      <section id="evidence-links" class="case-section-block project--steel" aria-labelledby="links-heading">
+        <span class="case-section-kicker">08 / EVIDENCE &amp; VERIFIED LINKS</span>
+        <h2 id="links-heading" class="case-section-heading">Direct Source Code, Schema, Docker &amp; Live App Links</h2>
+        <div class="deliverable-actions">
+          <a class="btn btn-primary btn-sm" href="https://insightflow-ikhorynlmhqxu9hyjitjvt.streamlit.app/" data-project-demo="insightflow" target="_blank" rel="noopener noreferrer" aria-label="Open the public InsightFlow live demo in a new tab"><span>Open Live Demo ↗</span></a>
+          <a href="https://github.com/meetpokal1/InsightFlow" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>View Repository ↗</span></a>
+          <a href="https://github.com/meetpokal1/InsightFlow/blob/main/src/pipeline.py" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>ETL Pipeline (pipeline.py) ↗</span></a>
+          <a href="https://github.com/meetpokal1/InsightFlow/blob/main/sql/schema/04_views.sql" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>PostgreSQL Views &amp; Schema ↗</span></a>
+          <a href="https://github.com/meetpokal1/InsightFlow/blob/main/docker-compose.yml" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>Docker Compose Stack ↗</span></a>
+          <a href="https://github.com/meetpokal1/InsightFlow/blob/main/documentation/data_quality.md" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>Data Prep &amp; QA Notes ↗</span></a>
+          <a href="https://github.com/meetpokal1/InsightFlow/blob/main/powerbi/dax_measures.md" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>DAX Measure Catalog ↗</span></a>
+        </div>
+      </section>
+
+      <!-- 9. Known Limitations & Honest Disclosures -->
+      <section id="limitations" class="case-section-block project--steel" aria-labelledby="limitations-heading">
+        <span class="case-section-kicker">09 / LIMITATIONS &amp; HONEST DISCLOSURES</span>
+        <h2 id="limitations-heading" class="case-section-heading">Synthetic Data Scope &amp; Architectural Boundaries</h2>
+        <div class="recommendation-box" style="margin: 0;">
+          <ul class="case-prose-list">
+            <li><strong>Synthetic retail benchmark:</strong> All retail records, customers, stock levels, and financial figures are synthetic (seeded dataset, seed 42), not live commercial operations.</li>
+            <li><strong>Hosted Streamlit vs. production cloud scope:</strong> The hosted Streamlit application runs the bundled synthetic benchmark without visitor file uploads and is not a production cloud deployment. Docker Compose provisions the local <code>db</code>, <code>seed-demo</code>, and <code>api</code> workflow.</li>
+            <li><strong>Batch execution boundary:</strong> Runs on-demand via CLI / Docker Compose without Airflow or scheduled cron orchestration.</li>
+            <li><strong>Modeling assumptions:</strong> Product cost is modeled as a snapshot rather than SCD Type 2 history, and both reorder replenishment quantities and price elasticity adjustments are illustrative scenarios rather than demand forecasts.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Bottom Case Study Navigation -->
+      <nav class="case-next-nav" aria-label="Case study pagination">
+        <a href="../index.html#projects" class="case-next-card">
+          <span class="case-next-label">&larr; Portfolio Overview</span>
+          <span class="case-next-title">Back to All Featured Projects</span>
+        </a>
+        <a href="marketpulse-india.html" class="case-next-card">
+          <span class="case-next-label">Next Case Study (2 of 3) &rarr;</span>
+          <span class="case-next-title">MarketPulse India &mdash; Wholesale Commodity ETL &amp; Analytical QA</span>
+        </a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-main">
+        <div>
+          <span style="font-family: var(--font-sans); font-weight: 700; font-size: var(--fs-md); color: var(--text-primary);">Meet Pokal</span>
+          <p style="font-size: var(--fs-xs); color: var(--text-muted); margin-top: 4px;">
+            Entry-Level Data Engineering &amp; Analytics candidate &bull; Navi Mumbai / Mumbai, India
+          </p>
+        </div>
+
+        <div class="footer-contact-actions">
+          <a href="../index.html#projects" class="btn btn-secondary btn-sm"><span>&larr; All Projects</span></a>
+          <a href="https://github.com/meetpokal1" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" data-config="github"><span>GitHub</span></a>
+          <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" data-config="linkedin" style="display: none;"><span>LinkedIn</span></a>
+          <a href="../index.html#contact" class="btn btn-secondary btn-sm"><span>Contact</span></a>
+        </div>
+      </div>
+
+      <div class="footer-colophon">
+        <span class="footer-copyright">&copy; <span id="copyright-year">2026</span> Meet Pokal. All rights reserved.</span>
+        <span>Built with semantic HTML, modern CSS, and vanilla JS. Fully compatible with GitHub Pages.</span>
+      </div>
+    </div>
+  </footer>
+
+  <a href="#top" class="to-top" id="toTop" aria-label="Back to top">
+    <svg class="to-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+    <span>Top</span>
+  </a>
+
+  <div id="image-lightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Image Preview Viewer" hidden>
+    <div class="lightbox-backdrop" data-action="close"></div>
+    <div class="lightbox-dialog" tabindex="-1">
+      <div class="lightbox-header">
+        <div class="lightbox-meta">
+          <span class="lightbox-counter" id="lightbox-counter" aria-live="polite">1 / 10</span>
+          <span class="lightbox-title" id="lightbox-title">InsightFlow Runtime Preview</span>
+        </div>
+        <div class="lightbox-header-actions">
+          <button type="button" class="lightbox-btn lightbox-btn-close" id="lightbox-close" aria-label="Close viewer (Escape)">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div class="lightbox-content">
+        <button type="button" class="lightbox-nav-btn lightbox-prev" id="lightbox-prev" aria-label="Previous image (Left arrow)">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <div class="lightbox-image-stage">
+          <img id="lightbox-img" alt="" class="lightbox-img">
+        </div>
+        <button type="button" class="lightbox-nav-btn lightbox-next" id="lightbox-next" aria-label="Next image (Right arrow)">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+      <div class="lightbox-footer">
+        <p class="lightbox-caption" id="lightbox-caption"></p>
+        <div class="lightbox-actions">
+          <a id="lightbox-source-link" href="#" target="_blank" rel="noopener noreferrer" class="lightbox-source-link">
+            <span>Open Source Image ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

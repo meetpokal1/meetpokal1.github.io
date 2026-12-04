@@ -158,10 +158,12 @@ function applySiteConfig() {
 
   // 4. Resume link handling: show the configured resume without an extra HEAD request.
   // Some static hosting or caching layers can reject HEAD while the PDF remains reachable.
+  const basePrefix = document.body?.dataset.basePath || "";
   const resumeButtons = document.querySelectorAll('[data-config="resume"]');
   resumeButtons.forEach((btn) => {
     if (SITE_CONFIG.profile.resumeAvailable && SITE_CONFIG.profile.resumeUrl) {
-      btn.href = SITE_CONFIG.profile.resumeUrl;
+      const url = SITE_CONFIG.profile.resumeUrl;
+      btn.href = /^(https?:|\/|\.\.\/)/.test(url) ? url : `${basePrefix}${url}`;
       btn.style.display = "";
       btn.removeAttribute("aria-hidden");
       btn.removeAttribute("aria-disabled");
@@ -282,7 +284,9 @@ function applySiteConfig() {
  * ScrollSpy to highlight active navigation link using aria-current="location"
  */
 function initScrollSpy() {
-  const navLinks = Array.from(document.querySelectorAll(".nav-menu .nav-link[href^='#']"));
+  const navLinks = Array.from(
+    document.querySelectorAll(".nav-menu .nav-link[href^='#'], .case-toc-link[href^='#']")
+  );
   if (!("IntersectionObserver" in window) || navLinks.length === 0) return;
 
   const spyTargets = new Map();
@@ -397,7 +401,7 @@ function initPointerSpotlights() {
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
   const targets = document.querySelectorAll(
-    ".project-case-study, .tier2-card, .philosophy-card, .hero-status-panel, " +
+    ".project-case-study, .project-overview-card, .case-next-card, .tier2-card, .philosophy-card, .hero-status-panel, " +
     ".progression-step-card, .credential-card, .location-alignment-card, .internship-focus-card, " +
     ".skill-tier-card, .roadmap-card"
   );
@@ -722,11 +726,16 @@ function initResumeViewer() {
   let savedInertStates = [];
 
   function getPdfUrl(trigger) {
+    const basePrefix = document.body?.dataset.basePath || "";
     const configuredUrl =
       typeof SITE_CONFIG !== "undefined" &&
       SITE_CONFIG.profile &&
       SITE_CONFIG.profile.resumeUrl;
-    return trigger.getAttribute("href") || configuredUrl || "";
+    const resolvedConfigured =
+      configuredUrl && !/^(https?:|\/|\.\.\/)/.test(configuredUrl)
+        ? `${basePrefix}${configuredUrl}`
+        : configuredUrl;
+    return trigger.getAttribute("href") || resolvedConfigured || "";
   }
 
   function lockBackground() {

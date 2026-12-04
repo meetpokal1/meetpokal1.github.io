@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mumbai AirWatch Case Study — Meet Pokal | Data Engineering &amp; Analytics</title>
+  <meta name="description" content="Technical case study for Mumbai AirWatch: DuckDB, Polars, and Apache Arrow environmental data-quality screening, ERA5 meteorology, 202 versioned JSON exports, React/TypeScript/Vite app on Cloudflare Workers Static Assets, and 122 automated checks.">
+  <meta name="theme-color" content="#11151b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23eab04a%22><rect x=%223%22 y=%2212%22 width=%224%22 height=%229%22 rx=%221%22/><rect x=%2210%22 y=%227%22 width=%224%22 height=%2214%22 rx=%221%22/><rect x=%2217%22 y=%223%22 width=%224%22 height=%2218%22 rx=%221%22/></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+
+  <script src="../js/theme.js"></script>
+</head>
+<body id="top" data-base-path="../">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="ambient-data-field" aria-hidden="true">
+    <!-- Left Gutter: Ingestion & Transformation Pipeline (Data Engineering Focus) -->
+    <svg class="ambient-gutter-svg ambient-gutter-left" viewBox="0 0 160 840" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <!-- Continuous vertical pipeline bus connecting ingestion, transform & orchestration -->
+      <path class="ambient-flow-line" d="M 80 80 V 740" stroke="var(--border-subtle)" stroke-width="1" fill="none" opacity="0.5"/>
+      <circle class="ambient-pulse-travel-down" cx="80" cy="80" r="2.5" fill="var(--accent-teal)"/>
+
+      <g class="ambient-drift-slow" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.32">
+        <!-- Node 1 (Top): Schema Table & Ingest Stream -->
+        <g transform="translate(16 95)">
+          <line x1="64" y1="36" x2="128" y2="36" stroke="var(--border-subtle)" stroke-width="0.8" stroke-dasharray="2 4"/>
+          <rect x="0" y="0" width="128" height="74" rx="3" stroke="var(--accent-steel)" stroke-width="1"/>
+          <line x1="0" y1="16" x2="128" y2="16" stroke="var(--accent-teal)" stroke-width="1"/>
+          <line x1="0" y1="35" x2="128" y2="35" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <line x1="0" y1="54" x2="128" y2="54" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <line x1="38" y1="16" x2="38" y2="74" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <line x1="82" y1="16" x2="82" y2="74" stroke="var(--border-subtle)" stroke-width="0.75"/>
+          <circle class="ambient-data-pulse" cx="10" cy="8" r="2" fill="var(--accent-teal)" stroke="none"/>
+          <circle cx="18" cy="8" r="2" fill="var(--accent-amber)" stroke="none" opacity="0.8"/>
+          <path d="M8 25h20 M47 25h24 M91 25h25 M8 44h17 M47 44h24 M91 44h29 M8 63h20 M47 63h20 M91 63h21" stroke="var(--text-muted)" stroke-width="1.1"/>
+        </g>
+
+        <!-- Node 2 (Middle): Transformation Metric Sparkline & Plotted Points -->
+        <g class="ambient-drift-reverse" transform="translate(14 340)">
+          <path d="M0 0V84H132" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <path d="M0 21H132 M0 42H132 M0 63H132" stroke="var(--border-subtle)" stroke-width="0.7" stroke-dasharray="2 5"/>
+          <path d="M8 66 L28 54 L48 58 L68 32 L88 40 L108 16 L128 22" stroke="var(--accent-teal)" stroke-width="1.6" class="ambient-flow-line"/>
+          <circle cx="28" cy="54" r="2" fill="var(--accent-teal)" stroke="none"/>
+          <circle class="ambient-data-pulse" cx="68" cy="32" r="2.8" fill="var(--accent-amber)" stroke="none"/>
+          <circle cx="108" cy="16" r="2" fill="var(--accent-steel)" stroke="none"/>
+          <line x1="66" y1="42" x2="132" y2="42" stroke="var(--border-subtle)" stroke-width="0.8" stroke-dasharray="2 4"/>
+        </g>
+
+        <!-- Node 3 (Lower): Orchestration Router & Stage Gate -->
+        <g transform="translate(18 610)">
+          <path d="M8 18H48V0H88 M48 18V48H118" stroke="var(--accent-steel)" stroke-width="1"/>
+          <path d="M8 18H48V0H88 M48 18V48H118" stroke="var(--accent-teal)" stroke-width="1.4" stroke-dasharray="2 14" class="ambient-flow-line"/>
+          <rect x="0" y="9" width="16" height="16" rx="2" stroke="var(--accent-teal)" stroke-width="0.9"/>
+          <rect x="80" y="-8" width="16" height="16" rx="2" stroke="var(--accent-amber)" stroke-width="0.9"/>
+          <rect x="110" y="40" width="16" height="16" rx="2" stroke="var(--accent-steel)" stroke-width="0.9"/>
+          <circle class="ambient-data-pulse" cx="48" cy="18" r="2.8" fill="var(--accent-amber)" stroke="none"/>
+        </g>
+      </g>
+    </svg>
+
+    <!-- Right Gutter: Storage, Cloud Architecture & BI Delivery (Cloud Data Engineering Focus) -->
+    <svg class="ambient-gutter-svg ambient-gutter-right" viewBox="0 0 160 840" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <!-- Continuous vertical cloud pipeline line connecting database, cloud lake & BI -->
+      <path class="ambient-flow-line" d="M 80 80 V 740" stroke="var(--border-subtle)" stroke-width="1" fill="none" opacity="0.5"/>
+      <circle class="ambient-pulse-travel-down-delayed" cx="80" cy="80" r="2.5" fill="var(--accent-amber)"/>
+
+      <g class="ambient-drift-reverse" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.32">
+        <!-- Node 1 (Top): Relational Database 3NF Cylinder -->
+        <g transform="translate(36 90)">
+          <ellipse cx="44" cy="9" rx="40" ry="9" stroke="var(--accent-steel)" stroke-width="1.1"/>
+          <path d="M4 9V74C4 86 21.9 92 44 92S84 86 84 74V9" stroke="var(--accent-steel)" stroke-width="1.1"/>
+          <path d="M4 31C4 43 21.9 49 44 49S84 43 84 31 M4 53C4 65 21.9 71 44 71S84 65 84 53" stroke="var(--accent-teal)" stroke-width="0.9"/>
+          <circle class="ambient-data-pulse" cx="70" cy="22" r="2.6" fill="var(--accent-amber)" stroke="none"/>
+          <line x1="0" y1="40" x2="44" y2="40" stroke="var(--border-subtle)" stroke-width="0.8" stroke-dasharray="2 4"/>
+        </g>
+
+        <!-- Node 2 (Middle): Cloud Storage & CDC Stream Broker -->
+        <g transform="translate(30 345)">
+          <path d="M25 44H75C88 44 92 26 78 20C76 6 56 1 45 13C32 6 18 16 20 28C4 31 7 44 25 44Z" stroke="var(--accent-teal)" stroke-width="1.1"/>
+          <path d="M48 44V68H10 M48 68H90V86" stroke="var(--accent-steel)" stroke-width="1"/>
+          <path d="M48 44V68H10 M48 68H90V86" stroke="var(--accent-amber)" stroke-width="1.3" stroke-dasharray="3 14" class="ambient-flow-line"/>
+          <circle cx="10" cy="68" r="3.5" stroke="var(--accent-steel)" stroke-width="0.8"/>
+          <circle class="ambient-data-pulse" cx="90" cy="86" r="3.5" fill="var(--accent-amber)" stroke="none"/>
+          <circle cx="48" cy="68" r="2.6" fill="var(--accent-teal)" stroke="none"/>
+        </g>
+
+        <!-- Node 3 (Lower): BI Analytics Delivery & Threshold Matrix -->
+        <g transform="translate(28 620)">
+          <path d="M0 80H100 M0 0V80" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <path d="M0 20H100 M0 40H100 M0 60H100" stroke="var(--border-subtle)" stroke-width="0.7" stroke-dasharray="2 5"/>
+          <rect x="10" y="48" width="12" height="32" rx="1" fill="var(--accent-steel)" stroke="none" opacity="0.6"/>
+          <rect x="34" y="32" width="12" height="48" rx="1" fill="var(--accent-teal)" stroke="none" opacity="0.6"/>
+          <rect x="58" y="16" width="12" height="64" rx="1" fill="var(--accent-amber)" stroke="none" opacity="0.6"/>
+          <path d="M6 56L28 40L50 43L76 11L94 18" stroke="var(--accent-teal)" stroke-width="1.3" class="ambient-flow-line"/>
+          <circle class="ambient-data-pulse" cx="76" cy="11" r="2.8" fill="var(--accent-amber)" stroke="none"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <header class="site-header case-page-header" role="banner">
+    <div class="container nav-container">
+      <a href="../index.html" class="brand-identity" aria-label="Meet Pokal portfolio home">
+        <span class="brand-name">Meet Pokal</span>
+        <span class="brand-role">/ Data Engineering &amp; Analytics</span>
+      </a>
+
+      <div class="case-header-actions">
+        <a href="../index.html#projects" class="btn btn-secondary btn-sm case-back-link">
+          <span>&larr; Back to Portfolio</span>
+        </a>
+        <a href="https://github.com/meetpokal1/MumbaiAirWatch" class="btn btn-secondary btn-sm nav-social-link" target="_blank" rel="noopener noreferrer" aria-label="View Mumbai AirWatch GitHub repository">
+          <svg class="link-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>Repository</span>
+        </a>
+        <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle visual theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="reading-progress" aria-hidden="true">
+      <span class="reading-progress-fill" id="reading-progress-fill"></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="case-page-main">
+    <div class="container">
+      <nav class="case-breadcrumbs" aria-label="Breadcrumb">
+        <a href="../index.html">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="../index.html#projects">Projects</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Mumbai AirWatch</span>
+      </nav>
+
+      <header class="case-page-hero project--teal">
+        <div class="project-header-top">
+          <div>
+            <span class="case-domain-tag">Environmental Data Systems, Data Quality Engineering &amp; Cloud-Hosted Application</span>
+            <h1 class="case-page-title">Mumbai AirWatch: Environmental Data Pipeline &amp; Cloud-Hosted Review App</h1>
+          </div>
+          <span class="status-pill status-pill-ok">72 pytest + 16 Vitest + 34 Playwright &middot; Cloudflare Workers</span>
+        </div>
+
+        <p class="case-page-summary">
+          Multi-source environmental data-quality pipeline pairing 210,528 nominal 15-minute CAAQMS ground telemetry slots across three Mumbai stations with 17,544 hourly Copernicus ERA5 meteorological reanalysis observations in DuckDB, Polars, and Apache Arrow to export 202 schema-versioned (v1.0.0) JSON datasets hosted inside a React/TypeScript/Vite application on Cloudflare Workers Static Assets.
+        </p>
+
+        <div class="deliverable-actions">
+          <a href="https://mumbai-airwatch.meetpokal.workers.dev" data-project-demo="mumbai-airwatch" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><span>Open Live Application ↗</span></a>
+          <a href="https://github.com/meetpokal1/MumbaiAirWatch" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>View GitHub Repository ↗</span></a>
+          <a href="#visual-evidence" class="btn btn-secondary btn-sm"><span>Inspect Review Queue &amp; Dossiers &darr;</span></a>
+        </div>
+
+        <div class="kpi-row" aria-label="Mumbai AirWatch Key Project Metrics">
+          <div class="kpi-cell">
+            <span class="kpi-num">210,528</span>
+            <span class="kpi-label">Nominal 15-Min Telemetry Slots (3 Stations, 2024&ndash;2025)</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-num">442</span>
+            <span class="kpi-label">Station-Days Quarantined (&lt;75% Completeness)</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-num">198</span>
+            <span class="kpi-label">Candidate Episodes (193 Robust &middot; 4 Sensitive)</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-num">122</span>
+            <span class="kpi-label">72 pytest &middot; 16 Vitest &middot; 19 Preview &middot; 15 Live Edge QA</span>
+          </div>
+        </div>
+      </header>
+
+      <nav class="case-toc-nav" aria-label="Case study sections">
+        <ul class="case-toc-list">
+          <li><a href="#overview" class="case-toc-link">Overview</a></li>
+          <li><a href="#problems" class="case-toc-link">Problems</a></li>
+          <li><a href="#architecture" class="case-toc-link">Architecture</a></li>
+          <li><a href="#implementation" class="case-toc-link">Stack</a></li>
+          <li><a href="#quality" class="case-toc-link">Quality</a></li>
+          <li><a href="#results" class="case-toc-link">Results</a></li>
+          <li><a href="#visual-evidence" class="case-toc-link">Gallery</a></li>
+          <li><a href="#evidence-links" class="case-toc-link">Links</a></li>
+          <li><a href="#limitations" class="case-toc-link">Limitations</a></li>
+        </ul>
+      </nav>
+
+      <!-- 1. Overview -->
+      <section id="overview" class="case-section-block project--teal" aria-labelledby="ma-overview-heading">
+        <span class="case-section-kicker">01 / PROJECT OVERVIEW</span>
+        <h2 id="ma-overview-heading" class="case-section-heading">Zero-Imputation Environmental Screening &amp; Static JSON Architecture</h2>
+        <div class="project-business-value" style="margin-bottom: 0;">
+          <div class="business-value-grid">
+            <div class="business-value-col">
+              <span class="business-value-kicker">WHO IT SUPPORTS</span>
+              <p>Environmental analysts, sustainability and ESG reporting teams, and environmental consultancies evaluating monitoring-data completeness and sensor reliability before reporting.</p>
+            </div>
+            <div class="business-value-col">
+              <span class="business-value-kicker">HOW THE SYSTEM WORKS</span>
+              <p>Python, DuckDB, Polars, and Apache Arrow enforce a zero-imputation contract, flag sensor anomalies, export 202 partitioned JSON datasets, and feed a React/TypeScript SPA comparing raw vs. quality-filtered episodes.</p>
+            </div>
+            <div class="business-value-col">
+              <span class="business-value-kicker">VERIFIED OUTCOMES</span>
+              <p>Triages 198 candidate episodes (193 robust across both scenarios, 4 quality-sensitive, 1 non-stagnation), quarantines 442 incomplete station-days, and passes 122 automated checks across 4 test suites.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Business & Engineering Problems -->
+      <section id="problems" class="case-section-block project--teal" aria-labelledby="ma-problems-heading">
+        <span class="case-section-kicker">02 / PROBLEM &amp; OBJECTIVES</span>
+        <h2 id="ma-problems-heading" class="case-section-heading">Business Problem &amp; Engineering Challenge</h2>
+        <div class="project-problems-grid" style="margin-bottom: 0;">
+          <div class="project-problem-box">
+            <span class="project-problem-kicker">Business Problem</span>
+            <p>Environmental analysts reviewing historical air-quality measurements need more than a single AQI headline. Missing 15-minute readings, sensor saturation ceilings, and missing atmospheric ventilation context can distort how pollution episodes are prioritized and reviewed.</p>
+          </div>
+          <div class="project-problem-box project-problem-box--engineering">
+            <span class="project-problem-kicker">Engineering Problem</span>
+            <p>Integrating 210,528 nominal 15-minute CAAQMS ground telemetry slots (containing malformed year-boundary lines and UTC-labeled local timestamps) with hourly ECMWF ERA5 weather records without silent interpolation requires strict schema contracts, completeness gating, and versioned JSON exports for static edge delivery.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Architecture & Pipeline Lifecycle -->
+      <section id="architecture" class="case-section-block project--teal" aria-labelledby="ma-arch-heading">
+        <span class="case-section-kicker">03 / SYSTEM ARCHITECTURE &amp; PIPELINE LIFECYCLE</span>
+        <h2 id="ma-arch-heading" class="case-section-heading">Local DuckDB/Polars Parquet Curation &rarr; Versioned Static Edge Assets</h2>
+        <div class="pipeline-flow-strip" style="margin-bottom: 0;" aria-label="Mumbai AirWatch data pipeline lifecycle">
+          <div class="pipeline-flow-header">
+            <span class="pipeline-flow-kicker">Implemented Local Pipeline &rarr; Static Edge Delivery</span>
+            <span class="pipeline-flow-scope">DuckDB &middot; Polars &middot; Arrow &middot; Cloudflare Workers Static Assets</span>
+          </div>
+          <div class="pipeline-flow-nodes">
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">01 / INGEST</span>
+              <strong>CAAQMS + ERA5</strong>
+              <span>210,528 slots &middot; 17,544 hrs</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">02 / CURATE</span>
+              <strong>DuckDB &amp; Polars</strong>
+              <span>Hive Parquet &middot; Arrow</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">03 / SCREEN</span>
+              <strong>Quality &amp; Scenario QA</strong>
+              <span>75% gate &middot; 442 days quarantined</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">04 / EXPORT</span>
+              <strong>Schema JSON Pipeline</strong>
+              <span>202 v1.0.0 JSON dossiers</span>
+            </div>
+            <span class="pipeline-flow-arrow" aria-hidden="true">&rarr;</span>
+            <div class="pipeline-flow-node">
+              <span class="pipeline-flow-step-id">05 / HOST</span>
+              <strong>React / TS SPA</strong>
+              <span>Cloudflare Static Assets</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Implementation & Stack -->
+      <section id="implementation" class="case-section-block project--teal" aria-labelledby="ma-impl-heading">
+        <span class="case-section-kicker">04 / IMPLEMENTATION &amp; TECHNOLOGY STACK</span>
+        <h2 id="ma-impl-heading" class="case-section-heading">Hive Parquet Partitioning, Static JSON Export CLI &amp; React SPA</h2>
+
+        <div class="project-engineering-spec" style="margin-top: 0;">
+          <div class="project-spec-col">
+            <span class="project-spec-kicker">Actual Implementation</span>
+            <ul class="project-spec-list">
+              <li>Python parser (<code>src/ingestion/loader.py</code>) quarantining boundary artifacts &amp; normalizing IST timestamps</li>
+              <li>DuckDB + Polars + PyArrow writing Hive-partitioned Parquet (<code>station_id/year</code>)</li>
+              <li>Python export CLI (<code>tools/export_static_json.py</code>) generating 202 schema-versioned (<code>v1.0.0</code>) JSON files</li>
+              <li>React 18 / TypeScript / Vite / ECharts 5 / Leaflet 1.9 SPA deployed via Wrangler to Cloudflare Workers Static Assets</li>
+              <li>4 verification suites: 72 pytest, 16 Vitest, 19 Playwright preview &amp; 15 live edge QA checks</li>
+            </ul>
+          </div>
+          <div class="project-spec-col">
+            <span class="project-spec-kicker">Engineering Concepts Demonstrated</span>
+            <ul class="project-spec-list">
+              <li>Multi-source data integration (15-min ground sensors + hourly ERA5 reanalysis)</li>
+              <li>Zero-imputation data contract &amp; 75% completeness eligibility gating</li>
+              <li>Hive-style Parquet partitioning &amp; atomic staging writes</li>
+              <li>Schema-versioned static JSON data products (summary + on-demand episode files)</li>
+              <li>Full-stack automated validation &amp; static edge asset deployment verification</li>
+            </ul>
+          </div>
+          <div class="project-spec-col">
+            <span class="project-spec-kicker">Verification Suites (122 Checks)</span>
+            <ul class="project-spec-list">
+              <li><strong>72 pytest tests:</strong> Ingestion parsing, completeness gate, Arrow/Parquet schemas &amp; JSON export contracts</li>
+              <li><strong>16 Vitest tests:</strong> React client state, filters &amp; rendering logic</li>
+              <li><strong>19 Playwright preview checks:</strong> Local compiled SPA route &amp; component verification</li>
+              <li><strong>15 live edge QA checks:</strong> HTTPS Cloudflare Workers Static Assets verification (34 Playwright total)</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="project-stack-heading">Verified Technology Stack</h3>
+        <ul class="tag-list" aria-label="Mumbai AirWatch technologies">
+          <li class="tag-item">Python 3.11+</li>
+          <li class="tag-item">DuckDB</li>
+          <li class="tag-item">Polars</li>
+          <li class="tag-item">Apache Arrow &amp; Parquet</li>
+          <li class="tag-item">Schema-Versioned JSON (v1.0.0)</li>
+          <li class="tag-item">React 18 &middot; TypeScript</li>
+          <li class="tag-item">Vite 5 &middot; Tailwind CSS</li>
+          <li class="tag-item">Apache ECharts 5 &middot; Leaflet 1.9</li>
+          <li class="tag-item">Cloudflare Workers Static Assets</li>
+          <li class="tag-item">pytest (72 Tests)</li>
+          <li class="tag-item">Vitest (16 Tests)</li>
+          <li class="tag-item">Playwright (19 Preview + 15 Live Edge QA)</li>
+        </ul>
+      </section>
+
+      <!-- 5. Quality, Completeness & Methodology -->
+      <section id="quality" class="case-section-block project--teal" aria-labelledby="ma-quality-heading">
+        <span class="case-section-kicker">05 / DATA QUALITY, COMPLETENESS GATES &amp; METHODOLOGY</span>
+        <h2 id="ma-quality-heading" class="case-section-heading">Zero-Imputation Ground Telemetry &amp; Regional ERA5 Alignment</h2>
+        <div class="methodology-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-20); margin-bottom: 0;">
+          <div class="case-fact-card">
+            <h3>Ground Monitoring Data</h3>
+            <ul class="case-prose-list">
+              <li>Three CAAQMS stations: Bandra Kurla Complex (BKC), Borivali East, and Mulund West.</li>
+              <li>Continuous two-year monitoring window: January 1, 2024 to December 31, 2025.</li>
+              <li>Nominal 15-minute sampling cadence (96 scheduled observation slots per station-day).</li>
+              <li>210,528 nominal scheduled slots across the 3 stations, preserving missing intervals without interpolation.</li>
+            </ul>
+          </div>
+
+          <div class="case-fact-card">
+            <h3>Completeness &amp; Data Assurance</h3>
+            <ul class="case-prose-list">
+              <li>Missing observations strictly preserved as null; zero synthetic imputation applied.</li>
+              <li>A station-day requires at least 72 valid intervals (75% completeness threshold) to qualify for screening.</li>
+              <li>442 station-days failing this 75% completeness screen were quarantined from baseline episode assembly.</li>
+              <li>Quality screening flags audit sensor saturation, multi-interval flatlines, and optical drift candidates.</li>
+            </ul>
+          </div>
+
+          <div class="case-fact-card">
+            <h3>Regional Meteorological Context</h3>
+            <ul class="case-prose-list">
+              <li>ECMWF ERA5 atmospheric reanalysis obtained via Copernicus Open Access / Open-Meteo API (17,544 hourly records).</li>
+              <li>Grid resolution: approximately 0.25&deg; (~31 km) spatial grid covering the regional Mumbai boundary layer.</li>
+              <li>Evaluates boundary-layer height (BLH) and 10 m horizontal wind speed to diagnose regional dispersion.</li>
+              <li>Represents macro-scale regional conditions rather than hyper-local station micro-climates.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Results -->
+      <section id="results" class="case-section-block project--teal" aria-labelledby="ma-results-heading">
+        <span class="case-section-kicker">06 / RESULTS &amp; SENSITIVITY OUTCOMES</span>
+        <h2 id="ma-results-heading" class="case-section-heading">Episode Classification Robustness, Sensitivity &amp; Missingness</h2>
+        <div class="insightflow-outcomes" style="margin-bottom: 0;" aria-label="Empirical air quality findings">
+          <article class="insightflow-outcome">
+            <span class="insightflow-outcome-kicker">PRIMARY ELEVATION RATE</span>
+            <h4>Most candidate episodes remained elevated</h4>
+            <p>193 of 198 candidate episodes (97.5%) retained elevated concentration classifications across the baseline and quality-filtered scenarios, indicating classifications were generally robust to defined flagged-measurement exclusions.</p>
+          </article>
+          <article class="insightflow-outcome">
+            <span class="insightflow-outcome-kicker">QUALITY SENSITIVITY</span>
+            <h4>A small subset was quality-sensitive</h4>
+            <p>Four episodes were sensitive to flagged measurements; in one notable case, an episode shifted below reference threshold after excluding eight saturation readings (1 non-stagnation classification). Flagged measurements represent screening sensitivity, not confirmed hardware faults.</p>
+          </article>
+          <article class="insightflow-outcome">
+            <span class="insightflow-outcome-kicker">REGIONAL CONTEXT &amp; MISSINGNESS</span>
+            <h4>Regional context and missingness remain visible</h4>
+            <p>Identified 55 regional low-dispersion screening flags based on ERA5 boundary-layer height; 61 episode records lacked paired BLH context traced to 181 upstream dates with missing BLH values.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7. Visual Evidence Gallery -->
+      <section id="visual-evidence" class="case-section-block project--teal" aria-labelledby="ma-visual-heading">
+        <span class="case-section-kicker">07 / LIVE APPLICATION PREVIEW &amp; EVIDENCE DOSSIERS</span>
+        <h2 id="ma-visual-heading" class="case-section-heading">Cloudflare Workers SPA &amp; Geospatial Evidence Gallery (6 Views)</h2>
+
+        <div class="project-screenshot-frame">
+          <div class="browser-header-bar">
+            <div class="window-dots">
+              <span class="window-dot dot-red"></span>
+              <span class="window-dot dot-yellow"></span>
+              <span class="window-dot dot-green"></span>
+            </div>
+            <span class="browser-address">Cloudflare Workers Live Application &middot; Review Queue Desktop</span>
+            <a href="https://mumbai-airwatch.meetpokal.workers.dev" data-project-demo="mumbai-airwatch" target="_blank" rel="noopener noreferrer" class="project-live-badge" title="Open live web application in new tab">
+              <span>Live Application ↗</span>
+            </a>
+          </div>
+          <div class="screenshot-img-wrap">
+            <a href="https://raw.githubusercontent.com/meetpokal1/MumbaiAirWatch/main/reports/phaseB2/screenshots/01_review_queue_desktop.png"
+               class="screenshot-lightbox-trigger"
+               data-lightbox="mumbai-airwatch"
+               data-index="0"
+               data-title="Mumbai AirWatch &middot; Candidate Episode Review Queue"
+               data-caption="01 / Review Queue Desktop &middot; Investigative triage queue organizing 198 candidate pollution episodes across 3 monitoring stations with duration, peak concentration, and quality flags. Select image to open full size."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Candidate Episode Review Queue in viewer">
+              <img src="https://raw.githubusercontent.com/meetpokal1/MumbaiAirWatch/main/reports/phaseB2/screenshots/01_review_queue_desktop.png"
+                   alt="Mumbai AirWatch Candidate Episode Review Queue showing 198 candidate pollution episodes, station filters, and triage table"
+                   class="screenshot-img" loading="lazy" width="1600" height="900">
+            </a>
+          </div>
+          <figcaption class="screenshot-caption">
+            <span>01 / Review Queue Desktop &middot; Triage interface organizing 198 candidate pollution episodes across three monitoring stations. Select image to open full size in interactive viewer.</span>
+          </figcaption>
+        </div>
+
+        <div class="runtime-gallery" aria-label="Mumbai AirWatch geospatial and analytical runtime views">
+          <div class="runtime-gallery-header">
+            <span class="runtime-gallery-kicker">EVIDENCE DOSSIERS &amp; GEOSPATIAL CONTEXT (02&ndash;06)</span>
+            <span class="runtime-gallery-hint">Select any view to examine full size in interactive viewer</span>
+          </div>
+          <div class="runtime-gallery-grid mumbai-airwatch-runtime-grid">
+            <a class="runtime-thumb-card mumbai-airwatch-map-card screenshot-lightbox-trigger"
+               href="../assets/mumbai-airwatch/station-network-map.png"
+               data-lightbox="mumbai-airwatch"
+               data-index="1"
+               data-title="Mumbai AirWatch &middot; Station Network &amp; ERA5 Context"
+               data-caption="02 / Station Network &amp; ERA5 Context &middot; Interactive Leaflet map displaying three ground CAAQMS monitoring stations (Borivali East, Mulund West, Bandra Kurla Complex) and one shared regional ECMWF ERA5 0.25-degree (~31 km) reference point. Map data &copy; OpenStreetMap contributors."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Station Network and ERA5 Context map in viewer">
+              <div class="runtime-thumb-head"><span class="runtime-thumb-tag">02 / STATION NETWORK &amp; ERA5</span><span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span></div>
+              <div class="runtime-thumb-img-wrap">
+                <img src="../assets/mumbai-airwatch/station-network-map.png"
+                     alt="Mumbai AirWatch Leaflet station network map showing three ground CAAQMS stations and one shared regional ERA5 reference point over OpenStreetMap tiles with legend and OpenStreetMap attribution"
+                     loading="lazy" width="1216" height="347">
+              </div>
+              <div class="runtime-thumb-body">
+                <h4>Station Network &amp; ERA5 Context</h4>
+                <p>Three ground stations &amp; one shared regional ERA5 reference point (~31 km grid)</p>
+              </div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/MumbaiAirWatch/main/reports/phaseB2/screenshots/03_episode_evidence_dossier.png"
+               data-lightbox="mumbai-airwatch"
+               data-index="2"
+               data-title="Mumbai AirWatch &middot; Episode Evidence Dossier"
+               data-caption="03 / Episode Evidence Dossier &middot; Traceable inspection dossier displaying 15-minute continuous telemetry, baseline vs quality-filtered profiles, and sensor audit flags."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Episode Evidence Dossier in viewer">
+              <div class="runtime-thumb-head"><span class="runtime-thumb-tag">03 / EVIDENCE DOSSIER</span><span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span></div>
+              <div class="runtime-thumb-img-wrap">
+                <img src="https://raw.githubusercontent.com/meetpokal1/MumbaiAirWatch/main/reports/phaseB2/screenshots/03_episode_evidence_dossier.png"
+                     alt="Mumbai AirWatch Episode Evidence Dossier showing 15-minute pollutant telemetry and quality flags"
+                     loading="lazy" width="1440" height="960">
+              </div>
+              <div class="runtime-thumb-body">
+                <h4>Episode Evidence Dossier</h4>
+                <p>15-min observation profiles, threshold exceedances &amp; audit trail</p>
+              </div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/MumbaiAirWatch/main/reports/phaseB2/screenshots/04_robustness_sensitivity.png"
+               data-lightbox="mumbai-airwatch"
+               data-index="3"
+               data-title="Mumbai AirWatch &middot; Robustness &amp; Sensitivity Matrix"
+               data-caption="04 / Robustness &amp; Sensitivity &middot; Dual-scenario comparison matrix isolating episodes sensitive to flagged readings and saturation filters."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Robustness and Sensitivity Matrix in viewer">
+              <div class="runtime-thumb-head"><span class="runtime-thumb-tag">04 / ROBUSTNESS MATRIX</span><span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span></div>
+              <div class="runtime-thumb-img-wrap">
+                <img src="https://raw.githubusercontent.com/meetpokal1/MumbaiAirWatch/main/reports/phaseB2/screenshots/04_robustness_sensitivity.png"
+                     alt="Mumbai AirWatch Robustness and Sensitivity View showing baseline vs quality-filtered episode comparison"
+                     loading="lazy" width="1440" height="960">
+              </div>
+              <div class="runtime-thumb-body">
+                <h4>Robustness &amp; Sensitivity</h4>
+                <p>Dual-scenario comparison &amp; quality-sensitive episode triage</p>
+              </div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/MumbaiAirWatch/main/reports/phaseB2/screenshots/05_regional_meteorology.png"
+               data-lightbox="mumbai-airwatch"
+               data-index="4"
+               data-title="Mumbai AirWatch &middot; Regional Boundary-Layer Meteorology"
+               data-caption="05 / Regional Meteorology &middot; ECMWF ERA5 atmospheric boundary-layer height and 10 m wind reanalysis paired with daily pollution episodes."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Regional Meteorology in viewer">
+              <div class="runtime-thumb-head"><span class="runtime-thumb-tag">05 / METEOROLOGY</span><span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span></div>
+              <div class="runtime-thumb-img-wrap">
+                <img src="https://raw.githubusercontent.com/meetpokal1/MumbaiAirWatch/main/reports/phaseB2/screenshots/05_regional_meteorology.png"
+                     alt="Mumbai AirWatch Regional Meteorology view showing ERA5 boundary-layer height and ventilation index trends"
+                     loading="lazy" width="1440" height="960">
+              </div>
+              <div class="runtime-thumb-body">
+                <h4>Regional Meteorology</h4>
+                <p>ECMWF ERA5 boundary-layer height &amp; dispersion conditions</p>
+              </div>
+            </a>
+
+            <a class="runtime-thumb-card screenshot-lightbox-trigger"
+               href="https://raw.githubusercontent.com/meetpokal1/MumbaiAirWatch/main/reports/phaseB2/screenshots/07_daily_completeness_inspector.png"
+               data-lightbox="mumbai-airwatch"
+               data-index="5"
+               data-title="Mumbai AirWatch &middot; Daily Completeness Inspector"
+               data-caption="06 / Daily Completeness Inspector &middot; 96-slot barcode visualization auditing daily observation completeness and identifying 442 quarantined station-days."
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Open Daily Completeness Inspector in viewer">
+              <div class="runtime-thumb-head"><span class="runtime-thumb-tag">06 / COMPLETENESS MATRIX</span><span class="runtime-thumb-icon" aria-hidden="true">&#x2922;</span></div>
+              <div class="runtime-thumb-img-wrap">
+                <img src="https://raw.githubusercontent.com/meetpokal1/MumbaiAirWatch/main/reports/phaseB2/screenshots/07_daily_completeness_inspector.png"
+                     alt="Mumbai AirWatch Daily Completeness Inspector showing 96-slot daily observation barcodes and missing data patterns"
+                     loading="lazy" width="1440" height="960">
+              </div>
+              <div class="runtime-thumb-body">
+                <h4>Daily Completeness Inspector</h4>
+                <p>96-slot daily sampling barcodes &amp; 442 quarantined station-days</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Direct GitHub Evidence & Links -->
+      <section id="evidence-links" class="case-section-block project--teal" aria-labelledby="ma-links-heading">
+        <span class="case-section-kicker">08 / EVIDENCE &amp; VERIFIED LINKS</span>
+        <h2 id="ma-links-heading" class="case-section-heading">Direct Export CLI, Data Contract, Research Case Study &amp; Live App Links</h2>
+        <div class="deliverable-actions">
+          <a href="https://mumbai-airwatch.meetpokal.workers.dev" data-project-demo="mumbai-airwatch" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
+            <span>Open Live Application ↗</span>
+          </a>
+          <a href="https://github.com/meetpokal1/MumbaiAirWatch" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>View GitHub Repository ↗</span></a>
+          <a href="https://github.com/meetpokal1/MumbaiAirWatch/blob/main/tools/export_static_json.py" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>Static JSON Export Pipeline ↗</span></a>
+          <a href="https://github.com/meetpokal1/MumbaiAirWatch/blob/main/research/DATA_CONTRACT.md" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>Data Contract &amp; Quality Rules ↗</span></a>
+          <a href="https://github.com/meetpokal1/MumbaiAirWatch/blob/main/research/PHASE_E_PORTFOLIO_CASE_STUDY.md" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"><span>Episode Findings &amp; Methodology ↗</span></a>
+        </div>
+      </section>
+
+      <!-- 9. Known Limitations & Scientific Boundaries -->
+      <section id="limitations" class="case-section-block project--teal" aria-labelledby="ma-limitations-heading">
+        <span class="case-section-kicker">09 / LIMITATIONS, DEPLOYMENT &amp; SCIENTIFIC BOUNDARIES</span>
+        <h2 id="ma-limitations-heading" class="case-section-heading">Cloudflare Static Delivery Boundary &amp; Environmental Screening Caveats</h2>
+        <div class="recommendation-box" style="margin: 0;">
+          <ul class="case-prose-list">
+            <li><strong>Cloudflare Workers Static Assets distinction:</strong> Cloudflare Workers Static Assets hosts only the compiled React/TypeScript frontend and the 202 precomputed static JSON files at the edge&mdash;it is static web application hosting, <strong>not</strong> a managed cloud data warehouse or managed cloud ETL scheduler.</li>
+            <li><strong>Local historical batch execution:</strong> The Python/DuckDB/Polars/Arrow pipeline processes historical 2024&ndash;2025 CAAQMS telemetry and ERA5 reanalysis locally rather than ingesting live streaming sensor feeds.</li>
+            <li><strong>Reference screening vs. regulatory certification:</strong> CPCB 24-hour National Ambient Air Quality Standards (NAAQS) serve strictly as mathematical reference screening thresholds here, not statutory compliance determinations.</li>
+            <li><strong>Meteorological &amp; source attribution boundaries:</strong> Low ERA5 BLH flags represent regional vertical dispersion screening across an ~31 km grid rather than confirmed radiosonde inversions or causal attribution to specific emitters. Sixty-one episode records lack paired BLH context due to 181 upstream ERA5 missing dates, and excluded saturation intervals remain unresolved without co-located instruments.</li>
+          </ul>
+        </div>
+      </section>
+
+      <nav class="case-next-nav" aria-label="Case study pagination">
+        <a href="marketpulse-india.html" class="case-next-card">
+          <span class="case-next-label">&larr; Previous Case Study (2 of 3)</span>
+          <span class="case-next-title">MarketPulse India &mdash; Wholesale Commodity ETL &amp; Analytical QA</span>
+        </a>
+        <a href="insightflow.html" class="case-next-card">
+          <span class="case-next-label">Next Case Study (1 of 3) &rarr;</span>
+          <span class="case-next-title">InsightFlow &mdash; Retail Data Engineering &amp; Decision Intelligence</span>
+        </a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-main">
+        <div>
+          <span style="font-family: var(--font-sans); font-weight: 700; font-size: var(--fs-md); color: var(--text-primary);">Meet Pokal</span>
+          <p style="font-size: var(--fs-xs); color: var(--text-muted); margin-top: 4px;">
+            Entry-Level Data Engineering &amp; Analytics candidate &bull; Navi Mumbai / Mumbai, India
+          </p>
+        </div>
+
+        <div class="footer-contact-actions">
+          <a href="../index.html#projects" class="btn btn-secondary btn-sm"><span>&larr; All Projects</span></a>
+          <a href="https://github.com/meetpokal1" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" data-config="github"><span>GitHub</span></a>
+          <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" data-config="linkedin" style="display: none;"><span>LinkedIn</span></a>
+          <a href="../index.html#contact" class="btn btn-secondary btn-sm"><span>Contact</span></a>
+        </div>
+      </div>
+
+      <div class="footer-colophon">
+        <span class="footer-copyright">&copy; <span id="copyright-year">2026</span> Meet Pokal. All rights reserved.</span>
+        <span>Built with semantic HTML, modern CSS, and vanilla JS. Fully compatible with GitHub Pages.</span>
+      </div>
+    </div>
+  </footer>
+
+  <a href="#top" class="to-top" id="toTop" aria-label="Back to top">
+    <svg class="to-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+    <span>Top</span>
+  </a>
+
+  <div id="image-lightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Image Preview Viewer" hidden>
+    <div class="lightbox-backdrop" data-action="close"></div>
+    <div class="lightbox-dialog" tabindex="-1">
+      <div class="lightbox-header">
+        <div class="lightbox-meta">
+          <span class="lightbox-counter" id="lightbox-counter" aria-live="polite">1 / 6</span>
+          <span class="lightbox-title" id="lightbox-title">Mumbai AirWatch Preview</span>
+        </div>
+        <div class="lightbox-header-actions">
+          <button type="button" class="lightbox-btn lightbox-btn-close" id="lightbox-close" aria-label="Close viewer (Escape)">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div class="lightbox-content">
+        <button type="button" class="lightbox-nav-btn lightbox-prev" id="lightbox-prev" aria-label="Previous image (Left arrow)">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <div class="lightbox-image-stage">
+          <img id="lightbox-img" alt="" class="lightbox-img">
+        </div>
+        <button type="button" class="lightbox-nav-btn lightbox-next" id="lightbox-next" aria-label="Next image (Right arrow)">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+      <div class="lightbox-footer">
+        <p class="lightbox-caption" id="lightbox-caption"></p>
+        <div class="lightbox-actions">
+          <a id="lightbox-source-link" href="#" target="_blank" rel="noopener noreferrer" class="lightbox-source-link">
+            <span>Open Source Image ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>
