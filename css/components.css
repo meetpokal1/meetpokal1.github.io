@@ -101,6 +101,17 @@
   flex-shrink: 0;
 }
 
+@media (min-width: 1240px) {
+  .nav-container {
+    max-width: 1296px;
+    padding-left: 56px;
+  }
+
+  .nav-menu {
+    gap: var(--space-20);
+  }
+}
+
 .nav-resume-btn {
   background-color: var(--bg-surface-subtle);
   border-color: var(--accent-amber);
@@ -4459,6 +4470,9 @@
 }
 
 .skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   max-width: 100%;
   font-family: var(--font-sans);
   font-size: 0.79rem;
@@ -4472,6 +4486,66 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.skill-chip-svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.skill-chip-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 540px) {
+  .skill-chip-list {
+    gap: 6px;
+  }
+
+  .skill-chip {
+    gap: 4px;
+  }
+
+  .skill-chip-svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Balanced, theme-safe compact brand tints */
+.skill-logo--current    { color: var(--text-primary); }
+.skill-logo--postgresql { color: #6094d8; }
+.skill-logo--duckdb     { color: #facc15; }
+.skill-logo--polars     { color: #38bdf8; }
+.skill-logo--fastapi    { color: #14b8a6; }
+.skill-logo--docker     { color: #38bdf8; }
+.skill-logo--ghactions  { color: #60a5fa; }
+.skill-logo--git        { color: #f05032; }
+.skill-logo--pytest     { color: #38bdf8; }
+.skill-logo--streamlit  { color: #ff4b4b; }
+.skill-logo--airflow    { color: #38bdf8; }
+.skill-logo--dbt        { color: #ff694b; }
+.skill-logo--aws        { color: #fb923c; }
+.skill-logo--azure      { color: #38bdf8; }
+.skill-logo--bash       { color: #4ade80; }
+.skill-logo--powershell { color: #60a5fa; }
+.skill-logo--terraform  { color: #a78bfa; }
+
+[data-theme="light"] .skill-logo--postgresql { color: #336791; }
+[data-theme="light"] .skill-logo--duckdb     { color: #b45309; }
+[data-theme="light"] .skill-logo--polars     { color: #0284c7; }
+[data-theme="light"] .skill-logo--fastapi    { color: #059669; }
+[data-theme="light"] .skill-logo--docker     { color: #0284c7; }
+[data-theme="light"] .skill-logo--ghactions  { color: #2563eb; }
+[data-theme="light"] .skill-logo--pytest     { color: #0284c7; }
+[data-theme="light"] .skill-logo--airflow    { color: #0284c7; }
+[data-theme="light"] .skill-logo--aws        { color: #d97706; }
+[data-theme="light"] .skill-logo--azure      { color: #0078d4; }
+[data-theme="light"] .skill-logo--bash       { color: #16a34a; }
+[data-theme="light"] .skill-logo--powershell { color: #2563eb; }
+[data-theme="light"] .skill-logo--terraform  { color: #7c3aed; }
 
 .skill-tier-card--applied .skill-chip {
   border-left: 2px solid var(--accent-teal);
